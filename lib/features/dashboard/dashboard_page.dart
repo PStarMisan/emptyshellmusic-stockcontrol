@@ -179,13 +179,16 @@ class _DashboardPageState extends State<DashboardPage> {
               child: Text('Склад: ${app.warehouseName(app.selectedWarehouseId)}',
                   style: Theme.of(context).textTheme.labelLarge),
             ),
-          GridView.count(
-            crossAxisCount: cols,
+          GridView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: AppSpacing.md,
-            crossAxisSpacing: AppSpacing.md,
-            childAspectRatio: cols == 4 ? 1.75 : 1.25,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols,
+              mainAxisSpacing: AppSpacing.md,
+              crossAxisSpacing: AppSpacing.md,
+              // Фиксированная высота карточки: на широких экранах KPI не растягиваются.
+              mainAxisExtent: cols == 4 ? 140 : 164,
+            ),
             children: [for (var i = 0; i < kpis.length; i++) FadeIn(index: i, child: kpis[i])],
           ),
           const SizedBox(height: AppSpacing.md),
