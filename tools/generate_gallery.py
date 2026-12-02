@@ -7,7 +7,6 @@
   supabase/storage/product-images/gallery/<SKU>-1.jpg  студийный вид
   supabase/storage/product-images/gallery/<SKU>-2.jpg  крупный план
   supabase/storage/product-images/gallery/<SKU>-3.jpg  на складе рядом с коробкой
-  assets/images/warehouse_scene.jpg                      фон экрана входа
   tools/gallery_manifest.json                            SKU → вид, палитра (для seed)
 """
 import io
@@ -285,7 +284,6 @@ def main(only=None):
         print(sku, kind, flush=True)
     if not only:
         (ROOT / "tools" / "gallery_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
-        warehouse_scene(ROOT / "assets" / "images" / "warehouse_scene.jpg")
 
 
 if __name__ == "__main__":
