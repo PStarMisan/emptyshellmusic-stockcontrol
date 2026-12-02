@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/errors.dart';
@@ -7,6 +8,8 @@ import '../../core/format.dart';
 import '../../core/ids.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/fx.dart';
+import '../../widgets/geo.dart';
 import '../../widgets/states.dart';
 import '../../widgets/ui.dart';
 
@@ -69,8 +72,14 @@ class OrderPage extends StatelessWidget {
                 if (o.closedAt != null) InfoRow('Закрыт', Fmt.dateTime(o.closedAt)),
                 if (o.comment != null) InfoRow('Комментарий', o.comment),
                 if (app.canSeeCosts) InfoRow('Сумма', Fmt.money(o.total)),
+                if (o.carrier != null) InfoRow('Перевозчик', o.carrier),
+                if (o.trackingNo != null)
+                  InfoRow('Трек-номер', null,
+                      valueWidget: SelectableText(o.trackingNo!,
+                          style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.2))),
               ]),
             ),
+            ..._tracking(context, o),
             const SizedBox(height: AppSpacing.md),
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -121,6 +130,61 @@ class OrderPage extends StatelessWidget {
     ]);
   }
 
+  /// Отслеживание поставки: карта маршрута поставщик → склад и грузовик в пути
+  List<Widget> _tracking(BuildContext context, PurchaseOrder o) {
+    if (!(o.inTransit || o.status == 'received')) return const [];
+    final app = context.app;
+    final s = o.supplier;
+    final w = app.warehouses.where((x) => x.id == o.warehouseId).firstOrNull;
+    final t = Theme.of(context).textTheme;
+    final city = s?.city;
+    return [
+      const SizedBox(height: AppSpacing.md),
+      AppCard(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+            child: Row(children: [
+              Icon(o.status == 'received' ? Icons.verified_rounded : Icons.local_shipping_rounded,
+                  color: o.status == 'received' ? AppColors.success : AppColors.violet),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(o.status == 'received' ? 'Поставка доставлена' : 'Поставка в пути', style: t.titleMedium),
+              ),
+              if (o.inTransit) const LiveBadge(online: true),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: TruckProgress(progress: o.transitProgress, delivered: o.status == 'received', height: 44),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 2, 8, 10),
+            child: Row(children: [
+              Expanded(child: Text('${s?.name ?? o.supplierName ?? ''}${city != null ? ' · $city' : ''}', style: t.labelSmall)),
+              Text(w?.name ?? '', style: t.labelSmall),
+            ]),
+          ),
+          if (s != null && s.lat != null && s.lng != null && w != null && w.hasGeo)
+            WarehouseMap(
+              warehouses: [w],
+              highlightId: w.id,
+              height: 280,
+              routes: [
+                DeliveryRoute(
+                  from: LatLng(s.lat!, s.lng!),
+                  to: LatLng(w.lat!, w.lng!),
+                  progress: o.status == 'received' ? 1 : o.transitProgress,
+                  label: '${o.number} · ${s.name}',
+                ),
+              ],
+            ),
+        ]),
+      ),
+    ];
+  }
+
   Future<void> _setStatus(BuildContext context, PurchaseOrder o, String status, String msg) async {
     final ok = await confirmAction(context,
         title: PurchaseOrder.statusTitles[status]!, message: msg, danger: status == 'cancelled');
@@ -141,7 +205,10 @@ class OrderPage extends StatelessWidget {
       useSafeArea: true,
       builder: (_) => _ReceiveSheet(order: d.order, items: d.items.where((i) => i.remaining > 0).toList()),
     );
-    if (done == true && context.mounted) showSuccess(context, 'Поставка принята, остатки обновлены');
+    if (done == true && context.mounted) {
+      celebrate(context, icon: Icons.inventory_rounded);
+      showSuccess(context, 'Поставка принята, остатки обновлены');
+    }
   }
 }
 

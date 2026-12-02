@@ -2,23 +2,28 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/fx.dart';
+import '../../widgets/geo.dart';
 import '../../widgets/movement_tile.dart';
 import '../../widgets/states.dart';
 import '../../widgets/ui.dart';
 import '../catalog/catalog_page.dart';
 import '../operations/operations_page.dart';
+import '../purchases/order_page.dart';
 
 class DashboardData {
   final Kpi kpi;
   final List<ChartPoint> chart;
   final List<CategoryShare> shares;
   final List<Movement> recent;
-  const DashboardData(this.kpi, this.chart, this.shares, this.recent);
+  final List<PurchaseOrder> transit;
+  const DashboardData(this.kpi, this.chart, this.shares, this.recent, this.transit);
 }
 
 class DashboardPage extends StatefulWidget {
@@ -39,8 +44,13 @@ class _DashboardPageState extends State<DashboardPage> {
       repo.chart(wh, _days),
       repo.categoryShares(wh, _days < 30 ? 30 : _days),
       repo.movements(warehouseId: wh, limit: 8),
+      repo.purchaseOrders(),
     ]);
-    return DashboardData(r[0] as Kpi, r[1] as List<ChartPoint>, r[2] as List<CategoryShare>, r[3] as List<Movement>);
+    final transit = (r[4] as List<PurchaseOrder>)
+        .where((o) => o.inTransit && (wh == null || o.warehouseId == wh))
+        .toList()
+      ..sort((a, b) => (a.expectedDate ?? DateTime(2100)).compareTo(b.expectedDate ?? DateTime(2100)));
+    return DashboardData(r[0] as Kpi, r[1] as List<ChartPoint>, r[2] as List<CategoryShare>, r[3] as List<Movement>, transit);
   }
 
   @override
@@ -49,11 +59,15 @@ class _DashboardPageState extends State<DashboardPage> {
     return Scaffold(
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Дашборд'),
-          Text('Здравствуйте, ${app.profile?.fullName.split(' ').first ?? ''}',
-              style: Theme.of(context).textTheme.bodySmall),
+          Text(greeting(app.profile?.fullName)),
+          Text('${Fmt.longDate(DateTime.now())} · склад EmptyShellMusic', style: Theme.of(context).textTheme.bodySmall),
         ]),
         actions: [
+          ValueListenableBuilder<bool>(
+            valueListenable: app.realtime.connected,
+            builder: (_, ok, _) => LiveBadge(online: ok),
+          ),
+          const SizedBox(width: AppSpacing.sm),
           WarehouseFilter(value: app.selectedWarehouseId, onChanged: app.selectWarehouse),
           const SizedBox(width: AppSpacing.md),
         ],
@@ -205,11 +219,84 @@ class _DashboardPageState extends State<DashboardPage> {
             const SizedBox(height: AppSpacing.md),
             pieCard,
           ],
+          if (d.transit.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            _deliveriesCard(d.transit),
+          ],
           const SizedBox(height: AppSpacing.md),
           recentCard,
         ],
       );
     });
+  }
+
+  /// Поставки в пути: карта с грузовиками, которые едут от поставщиков к складам
+  Widget _deliveriesCard(List<PurchaseOrder> list) {
+    final app = context.app;
+    final t = Theme.of(context).textTheme;
+    final whById = {for (final w in app.warehouses) w.id: w};
+    final routes = <DeliveryRoute>[
+      for (final o in list)
+        if (o.supplier?.lat != null && o.supplier?.lng != null && (whById[o.warehouseId]?.hasGeo ?? false))
+          DeliveryRoute(
+            from: LatLng(o.supplier!.lat!, o.supplier!.lng!),
+            to: LatLng(whById[o.warehouseId]!.lat!, whById[o.warehouseId]!.lng!),
+            progress: o.transitProgress,
+            label: '${o.number} · ${o.supplierName ?? ''}',
+            color: (o.daysLeft ?? 0) < 0 ? AppColors.danger : AppColors.violet,
+            onTap: () => _push(OrderPage(orderId: o.id)),
+          ),
+    ];
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
+          child: Row(children: [
+            const Icon(Icons.local_shipping_rounded, color: AppColors.violet),
+            const SizedBox(width: 8),
+            Expanded(child: Text('Поставки в пути · ${list.length}', style: t.titleMedium)),
+            Text('карта складов', style: t.bodySmall),
+          ]),
+        ),
+        WarehouseMap(warehouses: app.warehouses, routes: routes, height: 340),
+        const SizedBox(height: AppSpacing.sm),
+        for (final o in list.take(4))
+          InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            onTap: () => _push(OrderPage(orderId: o.id)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Row(children: [
+                SizedBox(
+                  width: 150,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(o.number, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(o.supplierName ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.labelSmall),
+                  ]),
+                ),
+                Expanded(child: TruckProgress(progress: o.transitProgress, height: 34)),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 92,
+                  child: Text(
+                    switch (o.daysLeft) {
+                      null => 'в пути',
+                      0 => 'сегодня',
+                      1 => 'завтра',
+                      final d when d < 0 => 'опоздание ${-d} дн.',
+                      final d => 'через $d дн.',
+                    },
+                    textAlign: TextAlign.end,
+                    style: t.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700, color: (o.daysLeft ?? 0) < 0 ? AppColors.danger : null),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+      ]),
+    );
   }
 
   void _push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));

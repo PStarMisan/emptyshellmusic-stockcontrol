@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/geo.dart';
 import '../../widgets/states.dart';
 import '../../widgets/ui.dart';
 
@@ -67,7 +69,7 @@ class _UsersTab extends StatelessWidget {
                     }
                   },
                   child: Row(children: [
-                    UserAvatar(p),
+                    UserAvatar(p, ring: p.avatarUrl != null),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -102,6 +104,7 @@ class _UsersTab extends StatelessWidget {
     final whs = {...p.warehouseIds};
     final name = TextEditingController(text: p.fullName);
     final position = TextEditingController(text: p.position);
+    var hired = p.hiredAt;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
@@ -113,7 +116,33 @@ class _UsersTab extends StatelessWidget {
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 TextField(controller: name, decoration: const InputDecoration(labelText: 'Имя')),
                 const SizedBox(height: 10),
-                TextField(controller: position, decoration: const InputDecoration(labelText: 'Должность')),
+                TextField(
+                  controller: position,
+                  decoration: const InputDecoration(
+                    labelText: 'Должность',
+                    prefixIcon: Icon(Icons.work_outline_rounded),
+                    helperText: 'Меняет только руководитель — сотрудник видит её в профиле',
+                  ),
+                ),
+                const SizedBox(height: 6),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.event_available_rounded),
+                  title: const Text('Дата приёма'),
+                  subtitle: Text(hired == null
+                      ? 'не указана'
+                      : '${Fmt.date(hired)} · в команде ${Fmt.days(DateTime.now().difference(hired!).inDays)}'),
+                  trailing: const Icon(Icons.edit_calendar_outlined),
+                  onTap: () async {
+                    final d = await showDatePicker(
+                      context: c,
+                      initialDate: hired ?? DateTime.now(),
+                      firstDate: DateTime(2010),
+                      lastDate: DateTime.now(),
+                    );
+                    if (d != null) set(() => hired = d);
+                  },
+                ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<UserRole>(
                   initialValue: role,
@@ -151,7 +180,9 @@ class _UsersTab extends StatelessWidget {
     if (ok != true) return false;
     try {
       await app.repo.adminUpdateUser(p.id, role.name, active, name.text, position.text);
+      await app.repo.setPosition(p.id, position.text, hired);
       await app.repo.setWarehouseAccess(p.id, whs.toList());
+      if (p.id == app.profile?.id) await app.refreshProfile();
       if (context.mounted) showSuccess(context, 'Сохранено');
       return true;
     } catch (e) {
@@ -177,6 +208,23 @@ class _WarehousesTab extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
+                child: Row(children: [
+                  const Icon(Icons.map_rounded, color: AppColors.violet),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('Склады на карте', style: Theme.of(context).textTheme.titleMedium)),
+                  Text('${app.warehouses.where((w) => w.hasGeo).length} из ${app.warehouses.length} с координатами',
+                      style: Theme.of(context).textTheme.bodySmall),
+                ]),
+              ),
+              WarehouseMap(warehouses: app.warehouses, height: 300),
+            ]),
+          ),
+          const SizedBox(height: AppSpacing.md),
           for (final w in app.warehouses)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -211,6 +259,8 @@ class _WarehousesTab extends StatelessWidget {
     final name = TextEditingController(text: w?.name);
     final address = TextEditingController(text: w?.address);
     final description = TextEditingController(text: w?.description);
+    final lat = TextEditingController(text: w?.lat?.toString());
+    final lng = TextEditingController(text: w?.lng?.toString());
     var active = w?.isActive ?? true;
     final form = GlobalKey<FormState>();
     final ok = await showDialog<bool>(
@@ -235,6 +285,26 @@ class _WarehousesTab extends StatelessWidget {
                 TextFormField(controller: address, decoration: const InputDecoration(labelText: 'Адрес')),
                 const SizedBox(height: 10),
                 TextFormField(controller: description, decoration: const InputDecoration(labelText: 'Описание')),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: lat,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                      decoration: const InputDecoration(labelText: 'Широта', hintText: '43.2389'),
+                      validator: (v) => _coord(v, 90),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextFormField(
+                      controller: lng,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                      decoration: const InputDecoration(labelText: 'Долгота', hintText: '76.8897'),
+                      validator: (v) => _coord(v, 180),
+                    ),
+                  ),
+                ]),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Активен'),
@@ -263,6 +333,8 @@ class _WarehousesTab extends StatelessWidget {
         'name': name.text.trim(),
         'address': address.text.trim().isEmpty ? null : address.text.trim(),
         'description': description.text.trim().isEmpty ? null : description.text.trim(),
+        'lat': double.tryParse(lat.text.trim().replaceAll(',', '.')),
+        'lng': double.tryParse(lng.text.trim().replaceAll(',', '.')),
         'is_active': active,
       });
       await app.refreshWarehouses();
@@ -270,5 +342,13 @@ class _WarehousesTab extends StatelessWidget {
     } catch (e) {
       if (context.mounted) showError(context, e);
     }
+  }
+
+  /// Координата пустая или число в пределах ±limit
+  static String? _coord(String? v, int limit) {
+    final t = (v ?? '').trim();
+    if (t.isEmpty) return null;
+    final d = double.tryParse(t.replaceAll(',', '.'));
+    return d == null || d.abs() > limit ? 'Число от −$limit до $limit' : null;
   }
 }
