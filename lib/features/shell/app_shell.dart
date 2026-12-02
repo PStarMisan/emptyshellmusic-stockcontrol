@@ -191,10 +191,5 @@ class _SideMenu extends StatelessWidget {
 class _Logo extends StatelessWidget {
   const _Logo();
   @override
-  Widget build(BuildContext context) => Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(gradient: AppColors.brandGradient, borderRadius: BorderRadius.circular(12)),
-        child: const Icon(Icons.graphic_eq_rounded, color: Colors.white),
-      );
+  Widget build(BuildContext context) => const AppLogo(size: 40);
 }

@@ -112,12 +112,7 @@ class _LoginPageState extends State<LoginPage> {
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(gradient: AppColors.brandGradient, borderRadius: BorderRadius.circular(16)),
-              child: const Icon(Icons.graphic_eq_rounded, color: Colors.white, size: 30),
-            ),
+            const AppLogo(size: 56),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
