@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/background.dart';
+
 /// Единая дизайн-система EmptyShellMusic: цвета, отступы, скругления, типографика.
 class AppColors {
   AppColors._();
@@ -90,7 +92,9 @@ class AppTheme {
       brightness: b,
       colorScheme: scheme,
       fontFamily: 'Inter',
-      scaffoldBackgroundColor: dark ? AppColors.graphite900 : AppColors.paper,
+      // Фон рисует AppBackground (градиент) — сами экраны прозрачные
+      scaffoldBackgroundColor: Colors.transparent,
+      canvasColor: dark ? AppColors.graphite800 : Colors.white,
     );
     final text = base.textTheme.copyWith(
       headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
@@ -102,24 +106,26 @@ class AppTheme {
     return base.copyWith(
       textTheme: text,
       appBarTheme: AppBarTheme(
-        backgroundColor: dark ? AppColors.graphite900 : AppColors.paper,
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surface,
+        // полупрозрачные «стеклянные» карточки поверх градиента
+        color: dark ? AppColors.graphite800.withValues(alpha: 0.78) : Colors.white.withValues(alpha: 0.86),
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.card,
-          side: BorderSide(color: scheme.outlineVariant),
+          side: BorderSide(color: dark ? Colors.white.withValues(alpha: 0.07) : AppColors.line),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: dark ? AppColors.graphite700 : Colors.white,
+        fillColor: dark ? AppColors.graphite700.withValues(alpha: 0.85) : Colors.white.withValues(alpha: 0.92),
         border: OutlineInputBorder(borderRadius: AppRadius.input, borderSide: BorderSide(color: scheme.outlineVariant)),
         enabledBorder: OutlineInputBorder(borderRadius: AppRadius.input, borderSide: BorderSide(color: scheme.outlineVariant)),
         focusedBorder: OutlineInputBorder(borderRadius: AppRadius.input, borderSide: BorderSide(color: scheme.primary, width: 2)),
@@ -143,21 +149,23 @@ class AppTheme {
         side: BorderSide(color: scheme.outlineVariant),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: dark ? AppColors.graphite800 : Colors.white,
+        backgroundColor: dark ? AppColors.graphite800.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.92),
         indicatorColor: scheme.primary.withValues(alpha: 0.16),
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStatePropertyAll(text.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: dark ? AppColors.graphite800 : Colors.white,
+        backgroundColor: dark ? AppColors.graphite900.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.6),
         indicatorColor: scheme.primary.withValues(alpha: 0.16),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
-        TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+      // Каждая страница рисует градиентный фон внутри перехода (см. BackgroundPageTransitionsBuilder)
+      pageTransitionsTheme: PageTransitionsTheme(builders: {
+        for (final p in TargetPlatform.values)
+          p: p == TargetPlatform.android
+              ? const BackgroundPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder())
+              : const BackgroundPageTransitionsBuilder(FadeUpwardsPageTransitionsBuilder()),
       }),
     );
   }

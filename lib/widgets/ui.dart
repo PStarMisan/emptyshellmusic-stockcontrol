@@ -5,6 +5,7 @@ import '../core/errors.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
+import 'fx.dart';
 
 IconData categoryIcon(String? icon) => switch (icon) {
       'guitar' => Icons.music_note_rounded,
@@ -85,10 +86,14 @@ class AppCard extends StatelessWidget {
   final EdgeInsets padding;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
-      );
+  Widget build(BuildContext context) {
+    final card = Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+    );
+    // кликабельные карточки чуть «приподнимаются» при наведении мыши
+    return onTap == null ? card : HoverLift(child: card);
+  }
 }
 
 class SectionHeader extends StatelessWidget {
@@ -223,7 +228,7 @@ class ProductThumb extends StatelessWidget {
         errorBuilder: (_, _, _) => fallback,
         loadingBuilder: (c, child, progress) => progress == null
             ? child
-            : SizedBox(width: size, height: size, child: const Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)))),
+            : SizedBox(width: size, height: size, child: Center(child: EqualizerLoader(size: (size * 0.4).clamp(12.0, 28.0)))),
       ),
     );
   }
@@ -430,18 +435,36 @@ class OfflineBanner extends StatelessWidget {
 }
 
 class UserAvatar extends StatelessWidget {
-  const UserAvatar(this.profile, {super.key, this.radius = 20});
+  const UserAvatar(this.profile, {super.key, this.radius = 20, this.ring = false});
   final Profile? profile;
   final double radius;
+  final bool ring;
   @override
-  Widget build(BuildContext context) => CircleAvatar(
-        radius: radius,
-        backgroundColor: Colors.transparent,
-        child: Container(
-          decoration: const BoxDecoration(gradient: AppColors.brandGradient, shape: BoxShape.circle),
-          alignment: Alignment.center,
-          child: Text(profile?.initials ?? '?',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: radius * 0.7)),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final initials = Container(
+      width: radius * 2,
+      height: radius * 2,
+      decoration: const BoxDecoration(gradient: AppColors.brandGradient, shape: BoxShape.circle),
+      alignment: Alignment.center,
+      child: Text(profile?.initials ?? '?',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: radius * 0.7)),
+    );
+    final url = profile?.avatarUrl;
+    final Widget face = url == null || url.isEmpty
+        ? initials
+        : ClipOval(
+            child: Image.network(url, width: radius * 2, height: radius * 2, fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => initials),
+          );
+    if (!ring) return SizedBox.square(dimension: radius * 2, child: face);
+    return Container(
+      padding: EdgeInsets.all(radius * 0.08 + 1.5),
+      decoration: const BoxDecoration(gradient: AppColors.brandGradient, shape: BoxShape.circle),
+      child: Container(
+        padding: EdgeInsets.all(radius * 0.05 + 1),
+        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, shape: BoxShape.circle),
+        child: SizedBox.square(dimension: radius * 2, child: face),
+      ),
+    );
+  }
 }

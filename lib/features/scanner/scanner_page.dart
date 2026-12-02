@@ -221,8 +221,23 @@ class _ScannerPageState extends State<ScannerPage> {
   }
 }
 
-class _ScanFrame extends StatelessWidget {
+class _ScanFrame extends StatefulWidget {
   const _ScanFrame();
+  @override
+  State<_ScanFrame> createState() => _ScanFrameState();
+}
+
+/// Рамка сканера с бегающим «лазером»
+class _ScanFrameState extends State<_ScanFrame> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => IgnorePointer(
         child: Center(
@@ -232,6 +247,20 @@ class _ScanFrame extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.violetLight, width: 3),
               borderRadius: BorderRadius.circular(16),
+            ),
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (_, _) => Align(
+                alignment: Alignment(0, -0.9 + 1.8 * Curves.easeInOut.transform(_c.value)),
+                child: Container(
+                  height: 2,
+                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.danger,
+                    boxShadow: [BoxShadow(color: AppColors.danger.withValues(alpha: 0.8), blurRadius: 10, spreadRadius: 1)],
+                  ),
+                ),
+              ),
             ),
           ),
         ),

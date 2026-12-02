@@ -7,6 +7,7 @@ import '../../core/format.dart';
 import '../../core/ids.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/fx.dart';
 import '../../widgets/ui.dart';
 import '../scanner/scanner_page.dart';
 import 'product_picker.dart';
@@ -191,6 +192,7 @@ class _OperationFormPageState extends State<OperationFormPage> {
       );
       if (!mounted) return;
       context.appRead.reportOk();
+      if (!r.duplicate) celebrate(context, color: movementColor(_type), icon: movementIcon(_type));
       setState(() {
         _phase = _Phase.done;
         _resultText = r.duplicate

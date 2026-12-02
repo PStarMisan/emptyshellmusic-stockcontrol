@@ -5,6 +5,8 @@ import '../../core/config.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/background.dart';
+import '../../widgets/fx.dart';
 import '../../widgets/ui.dart';
 
 class LoginPage extends StatefulWidget {
@@ -72,50 +74,65 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
-    final form = _buildForm(t);
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= AppBreakpoints.desktop;
+    final side = Column(children: [
+      _buildForm(t),
+      if (AppConfig.debugLoginEnabled) ...[
+        const SizedBox(height: AppSpacing.lg),
+        _DebugPanel(onPick: _debugLogin, busyEmail: _busyEmail),
+      ],
+    ]);
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(-0.8, -0.9),
-            radius: 1.4,
-            colors: [AppColors.violet.withValues(alpha: 0.28), Theme.of(context).scaffoldBackgroundColor],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: wide && AppConfig.debugLoginEnabled
-                  ? ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1000),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: form),
-                        const SizedBox(width: AppSpacing.xl),
-                        Expanded(child: _DebugPanel(onPick: _debugLogin, busyEmail: _busyEmail)),
-                      ]),
-                    )
-                  : ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 460),
-                      child: Column(children: [
-                        form,
-                        if (AppConfig.debugLoginEnabled) ...[
-                          const SizedBox(height: AppSpacing.xl),
-                          _DebugPanel(onPick: _debugLogin, busyEmail: _busyEmail),
-                        ],
-                      ]),
-                    ),
+      body: Stack(fit: StackFit.expand, children: [
+        // Фон: склад с коробками и инструментами, медленный «кинематографичный» наезд камеры
+        const _KenBurns(asset: 'assets/images/warehouse_scene.jpg'),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: wide
+                  ? [const Color(0x660B0A12), const Color(0x330B0A12), const Color(0xE60B0A12)]
+                  : [const Color(0xB30B0A12), const Color(0xCC0B0A12), const Color(0xCC0B0A12)],
             ),
           ),
         ),
-      ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x557C3AED), Color(0x00000000), Color(0x990B0A12)],
+              stops: [0, 0.45, 1],
+            ),
+          ),
+        ),
+        SafeArea(
+          child: wide
+              ? Row(children: [
+                  const Expanded(child: _Hero()),
+                  SizedBox(
+                    width: 500,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xl, AppSpacing.xl, AppSpacing.xl),
+                      child: side,
+                    ),
+                  ),
+                ])
+              : Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: side),
+                  ),
+                ),
+        ),
+      ]),
     );
   }
 
   Widget _buildForm(TextTheme t) {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    return GlassPanel(
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -184,7 +201,7 @@ class _LoginPageState extends State<LoginPage> {
           FilledButton(
             onPressed: _busy ? null : _submit,
             child: _busy
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const EqualizerLoader(size: 22, color: Colors.white)
                 : Text(_register ? 'Зарегистрироваться' : 'Войти'),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -213,7 +230,8 @@ class _DebugPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return AppCard(
+    return GlassPanel(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Icon(Icons.bug_report_rounded, color: AppColors.warning),
@@ -234,7 +252,7 @@ class _DebugPanel extends StatelessWidget {
             for (final a in debugAccounts.where((a) => a.role == role.name))
               ActionChip(
                 avatar: busyEmail == a.email
-                    ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const EqualizerLoader(size: 16, bars: 4)
                     : Icon(_roleIcon(role), size: 16),
                 label: Text('${a.name} · ${a.note}'),
                 onPressed: busyEmail == null ? () => onPick(a) : null,
@@ -253,3 +271,111 @@ class _DebugPanel extends StatelessWidget {
       };
 }
 
+
+
+/// Медленный наезд и панорама по фоновой картинке
+class _KenBurns extends StatefulWidget {
+  const _KenBurns({required this.asset});
+  final String asset;
+  @override
+  State<_KenBurns> createState() => _KenBurnsState();
+}
+
+class _KenBurnsState extends State<_KenBurns> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 26))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (_, child) {
+          final v = Curves.easeInOut.transform(_c.value);
+          return Transform.scale(
+            scale: 1.04 + 0.08 * v,
+            alignment: Alignment(-0.4 + 0.8 * v, 0.2),
+            child: child,
+          );
+        },
+        child: Image.asset(widget.asset, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()),
+      );
+}
+
+/// Левая часть экрана входа на широких экранах: название, слоган и «фишки» склада
+class _Hero extends StatelessWidget {
+  const _Hero();
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    const white = Colors.white;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(56, 48, 24, 48),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(gradient: AppColors.brandGradient, borderRadius: BorderRadius.circular(14)),
+            child: const Icon(Icons.graphic_eq_rounded, color: white, size: 28),
+          ),
+          const SizedBox(width: 12),
+          Text(AppConfig.appName, style: t.titleLarge?.copyWith(color: white, fontWeight: FontWeight.w800)),
+          const SizedBox(width: 10),
+          const EqualizerLoader(size: 22, color: AppColors.violetLight),
+        ]),
+        const Spacer(),
+        FadeIn(
+          index: 0,
+          child: Text('Склад, где каждый\nинструмент на своём месте',
+              style: t.displaySmall?.copyWith(color: white, fontWeight: FontWeight.w800, height: 1.1, letterSpacing: -1)),
+        ),
+        const SizedBox(height: 16),
+        FadeIn(
+          index: 2,
+          child: Text(
+            'Приёмка, выдача, инвентаризация и закупки музыкального магазина в одной облачной базе. '
+            'Изменения на Android мгновенно видны в Web и Windows.',
+            style: t.titleMedium?.copyWith(color: white.withValues(alpha: 0.8), fontWeight: FontWeight.w400, height: 1.4),
+          ),
+        ),
+        const SizedBox(height: 24),
+        FadeIn(
+          index: 4,
+          child: Wrap(spacing: 10, runSpacing: 10, children: const [
+            _Feature(Icons.bolt_rounded, 'Realtime-остатки'),
+            _Feature(Icons.warehouse_rounded, '3 склада на карте'),
+            _Feature(Icons.qr_code_scanner_rounded, 'Сканер штрихкодов'),
+            _Feature(Icons.local_shipping_rounded, 'Поставки в пути'),
+            _Feature(Icons.verified_user_rounded, 'Права по ролям (RLS)'),
+          ]),
+        ),
+        const SizedBox(height: 32),
+      ]),
+    );
+  }
+}
+
+class _Feature extends StatelessWidget {
+  const _Feature(this.icon, this.text);
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 16, color: AppColors.violetLight),
+          const SizedBox(width: 6),
+          Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+        ]),
+      );
+}
