@@ -43,3 +43,4 @@ _logs/
 check.bat
 push.bat
 __pycache__/
+go.bat

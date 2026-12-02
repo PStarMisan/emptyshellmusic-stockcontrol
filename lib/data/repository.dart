@@ -439,7 +439,7 @@ class Repository {
         }).eq('id', userId);
       });
 
-  /// Аватарка: загрузка в avatars/<uid>/... (политика Storage пускает только в свою папку)
+  /// Аватарка: загрузка в avatars/{uid}/... (политика Storage пускает только в свою папку)
   Future<String> uploadAvatar(String userId, Uint8List bytes, String ext) => _run(() async {
         final path = '$userId/avatar-${DateTime.now().millisecondsSinceEpoch}.$ext';
         await db.storage.from(AppConfig.avatarsBucket).uploadBinary(path, bytes,
