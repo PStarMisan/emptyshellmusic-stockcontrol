@@ -31,10 +31,10 @@ IconData movementIcon(MovementType t) => switch (t) {
 
 Color movementColor(MovementType t) => switch (t) {
       MovementType.receipt => AppColors.success,
-      MovementType.issue => AppColors.indigo,
+      MovementType.issue => AppColors.secondary,
       MovementType.writeoff => AppColors.danger,
       MovementType.ret => AppColors.info,
-      MovementType.transfer => AppColors.violet,
+      MovementType.transfer => AppColors.primary,
       MovementType.adjustment => AppColors.warning,
     };
 
@@ -54,7 +54,7 @@ String levelTitle(StockLevel l) => switch (l) {
 
 Color statusColor(String status) => switch (status) {
       'new' || 'draft' => AppColors.info,
-      'approved' || 'ordered' || 'submitted' => AppColors.indigo,
+      'approved' || 'ordered' || 'submitted' => AppColors.secondary,
       'partial' => AppColors.warning,
       'issued' || 'received' || 'confirmed' => AppColors.success,
       'rejected' || 'cancelled' => AppColors.danger,
@@ -283,9 +283,15 @@ class KpiCard extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 2),
-        Text(title, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        Text(title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         if (subtitle != null)
-          Text(subtitle!, style: t.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
+          Text(subtitle!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
       ]),
     );
   }

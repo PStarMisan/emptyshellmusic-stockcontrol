@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../widgets/fx.dart';
 import '../../widgets/geo.dart';
+import '../../widgets/home_banner.dart';
 import '../../widgets/movement_tile.dart';
 import '../../widgets/states.dart';
 import '../../widgets/ui.dart';
@@ -58,10 +59,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final app = context.app;
     return Scaffold(
       appBar: AppBar(
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(greeting(app.profile?.fullName)),
-          Text('${Fmt.longDate(DateTime.now())} · склад EmptyShellMusic', style: Theme.of(context).textTheme.bodySmall),
-        ]),
+        title: const Text('Дашборд'),
         actions: [
           ValueListenableBuilder<bool>(
             valueListenable: app.realtime.connected,
@@ -95,7 +93,7 @@ class _DashboardPageState extends State<DashboardPage> {
           numeric: k.stockValue,
           format: Fmt.moneyCompact,
           icon: Icons.account_balance_wallet_rounded,
-          color: AppColors.violet,
+          color: AppColors.primary,
           subtitle: 'в рознице ${Fmt.moneyCompact(k.retailValue)}',
         ),
         KpiCard(
@@ -104,7 +102,7 @@ class _DashboardPageState extends State<DashboardPage> {
           numeric: k.positions.toDouble(),
           format: (v) => v.round().toString(),
           icon: Icons.inventory_2_rounded,
-          color: AppColors.indigo,
+          color: AppColors.secondary,
           onTap: () => _push(const CatalogPage(initialLevel: StockLevel.ok, standalone: true)),
         ),
         KpiCard(
@@ -145,7 +143,7 @@ class _DashboardPageState extends State<DashboardPage> {
           Row(children: [
             _legend(AppColors.success, 'Приход'),
             const SizedBox(width: 16),
-            _legend(AppColors.violet, 'Расход'),
+            _legend(AppColors.primary, 'Расход'),
             const Spacer(),
             Text('${d.chart.fold<int>(0, (s, p) => s + p.operations)} операций',
                 style: Theme.of(context).textTheme.bodySmall),
@@ -180,13 +178,25 @@ class _DashboardPageState extends State<DashboardPage> {
       );
       final chips = Wrap(spacing: 8, runSpacing: 8, children: [
         _miniStat(Icons.bolt_rounded, 'Операций сегодня', k.movementsToday, AppColors.info),
-        _miniStat(Icons.assignment_rounded, 'Заявок в работе', k.pendingRequests, AppColors.indigo),
+        _miniStat(Icons.assignment_rounded, 'Заявок в работе', k.pendingRequests, AppColors.secondary),
         _miniStat(Icons.local_shipping_rounded, 'Ожидаемых поставок', k.openOrders, AppColors.success),
         _miniStat(Icons.fact_check_rounded, 'Инвентаризаций на подтверждении', k.pendingInventories, AppColors.warning),
       ]);
       return ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
+          FadeIn(
+            index: 0,
+            child: HomeBanner(
+              subtitle: 'Склад EmptyShellMusic: остатки, поставки и заявки в реальном времени',
+              stats: [
+                BannerStat(Icons.bolt_rounded, '${k.movementsToday}', 'операций сегодня'),
+                BannerStat(Icons.local_shipping_rounded, '${d.transit.length}', 'поставок в пути'),
+                BannerStat(Icons.assignment_rounded, '${k.pendingRequests}', 'заявок в работе'),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           if (app.selectedWarehouseId != null)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -201,7 +211,7 @@ class _DashboardPageState extends State<DashboardPage> {
               mainAxisSpacing: AppSpacing.md,
               crossAxisSpacing: AppSpacing.md,
               // Фиксированная высота карточки: на широких экранах KPI не растягиваются.
-              mainAxisExtent: cols == 4 ? 140 : 164,
+              mainAxisExtent: cols == 4 ? 158 : 184,
             ),
             children: [for (var i = 0; i < kpis.length; i++) FadeIn(index: i, child: kpis[i])],
           ),
@@ -243,7 +253,7 @@ class _DashboardPageState extends State<DashboardPage> {
             to: LatLng(whById[o.warehouseId]!.lat!, whById[o.warehouseId]!.lng!),
             progress: o.transitProgress,
             label: '${o.number} · ${o.supplierName ?? ''}',
-            color: (o.daysLeft ?? 0) < 0 ? AppColors.danger : AppColors.violet,
+            color: (o.daysLeft ?? 0) < 0 ? AppColors.danger : AppColors.primary,
             onTap: () => _push(OrderPage(orderId: o.id)),
           ),
     ];
@@ -253,7 +263,7 @@ class _DashboardPageState extends State<DashboardPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
           child: Row(children: [
-            const Icon(Icons.local_shipping_rounded, color: AppColors.violet),
+            const Icon(Icons.local_shipping_rounded, color: AppColors.primary),
             const SizedBox(width: 8),
             Expanded(child: Text('Поставки в пути · ${list.length}', style: t.titleMedium)),
             Text('карта складов', style: t.bodySmall),
@@ -398,7 +408,7 @@ class MovementChart extends StatelessWidget {
                 toY: points[i].outgoing,
                 width: barW,
                 gradient: const LinearGradient(
-                    colors: [AppColors.indigo, AppColors.violet], begin: Alignment.bottomCenter, end: Alignment.topCenter),
+                    colors: [AppColors.secondary, AppColors.primary], begin: Alignment.bottomCenter, end: Alignment.topCenter),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
               ),
             ]),

@@ -124,6 +124,13 @@ class Repository {
         return id;
       });
 
+  /// Фото для витрины на главном экране (случайный порядок)
+  Future<List<String>> showcaseImages({int limit = 18}) => _run(() async {
+        final r = await db.from('products').select('image_path').not('image_path', 'is', null).eq('is_active', true).limit(60);
+        final paths = _rows(r).map((m) => m['image_path'] as String).toList()..shuffle();
+        return paths.take(limit).toList();
+      });
+
   String productImageUrl(String path) => db.storage.from(AppConfig.productImagesBucket).getPublicUrl(path);
 
   Future<String> uploadProductImage(Product p, Uint8List bytes, String ext) => _run(() async {

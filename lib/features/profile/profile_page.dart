@@ -19,7 +19,6 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   late final _name = TextEditingController(text: context.appRead.profile?.fullName);
   late final _phone = TextEditingController(text: context.appRead.profile?.phone);
-  late final _position = TextEditingController(text: context.appRead.profile?.position);
   bool _busy = false;
   bool _avatarBusy = false;
 
@@ -27,7 +26,6 @@ class _ProfilePageState extends State<ProfilePage> {
   void dispose() {
     _name.dispose();
     _phone.dispose();
-    _position.dispose();
     super.dispose();
   }
 
@@ -41,10 +39,6 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       await app.repo.updateOwnProfile(app.profile!.id,
           fullName: _name.text.trim(), phone: _phone.text.trim().isEmpty ? null : _phone.text.trim());
-      // Должность меняет только руководитель (в БД это проверяет триггер)
-      if (app.role == UserRole.manager && _position.text.trim() != (app.profile!.position ?? '')) {
-        await app.repo.setPosition(app.profile!.id, _position.text, app.profile!.hiredAt);
-      }
       await app.refreshProfile();
       if (mounted) showSuccess(context, 'Профиль сохранён');
     } catch (e) {
@@ -91,7 +85,7 @@ class _ProfilePageState extends State<ProfilePage> {
       }
       await app.refreshProfile();
       if (mounted) {
-        celebrate(context, color: AppColors.violet, icon: Icons.face_retouching_natural_rounded);
+        celebrate(context, color: AppColors.primary, icon: Icons.face_retouching_natural_rounded);
         showSuccess(context, action == 'remove' ? 'Фото убрано' : 'Аватарка обновлена');
       }
     } catch (e) {
@@ -116,7 +110,7 @@ class _ProfilePageState extends State<ProfilePage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Container(
                 padding: const EdgeInsets.all(AppSpacing.xl),
-                decoration: BoxDecoration(gradient: AppColors.brandGradient, borderRadius: BorderRadius.circular(AppRadius.xl)),
+                decoration: BoxDecoration(gradient: AppColors.heroGradient, borderRadius: BorderRadius.circular(AppRadius.xl)),
                 child: Row(children: [
                   // Аватарка: нажмите, чтобы сменить
                   Tooltip(
@@ -145,7 +139,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               shape: BoxShape.circle,
                               boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 6)],
                             ),
-                            child: const Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.violet),
+                            child: const Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.tyrian),
                           ),
                         ),
                       ]),
@@ -193,14 +187,10 @@ class _ProfilePageState extends State<ProfilePage> {
                   const SizedBox(height: AppSpacing.md),
                   TextField(controller: _phone, decoration: const InputDecoration(labelText: 'Телефон')),
                   const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _position,
-                    readOnly: !isManager,
-                    decoration: InputDecoration(
-                      labelText: 'Должность',
-                      helperText: isManager ? null : 'Должность назначает руководитель',
-                      suffixIcon: isManager ? null : const Icon(Icons.lock_outline_rounded, size: 18),
-                    ),
+                  // Должность — только для чтения: её назначает руководитель в разделе «Управление»
+                  _PositionLabel(
+                    position: p?.position,
+                    hint: isManager ? 'Меняется в разделе «Управление»' : 'Назначает руководитель',
                   ),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton.tonal(onPressed: _busy ? null : _save, child: const Text('Сохранить')),
@@ -295,4 +285,36 @@ class _HeaderChip extends StatelessWidget {
           Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
         ]),
       );
+}
+
+
+class _PositionLabel extends StatelessWidget {
+  const _PositionLabel({required this.position, required this.hint});
+  final String? position;
+  final String hint;
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: Row(children: [
+        Icon(Icons.work_outline_rounded, color: scheme.onSurfaceVariant),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Должность', style: t.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            const SizedBox(height: 2),
+            Text(position ?? 'не назначена', style: t.titleMedium),
+            const SizedBox(height: 2),
+            Row(children: [
+              Icon(Icons.lock_outline_rounded, size: 12, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 4),
+              Flexible(child: Text(hint, style: t.labelSmall?.copyWith(color: scheme.onSurfaceVariant))),
+            ]),
+          ]),
+        ),
+      ]),
+    );
+  }
 }
