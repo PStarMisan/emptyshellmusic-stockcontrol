@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  flutter:
+    name: Flutter — analyze, test, build web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Зависимости
+        run: flutter pub get
+
+      - name: flutter analyze
+        run: flutter analyze
+
+      - name: flutter test
+        run: flutter test
+
+      - name: flutter build web
+        run: >
+          flutter build web --release
+          --base-href "/${{ github.event.repository.name }}/"
+          --dart-define=DEBUG_PASSWORD=${{ secrets.DEBUG_PASSWORD }}
+
+      - name: SPA fallback для GitHub Pages
+        run: cp build/web/index.html build/web/404.html
+
+      - name: Артефакт Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  database:
+    name: SQL — миграции, seed, приёмочные испытания
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Миграции на имитации окружения Supabase
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f supabase/test/00_supabase_mock.sql
+          for f in supabase/migrations/*.sql; do echo "== $f"; psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+      - name: Тестовые аккаунты и seed
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f supabase/seed/01_auth_users.sql > /dev/null
+          psql -v ON_ERROR_STOP=1 -q -f supabase/seed/02_seed.sql > /dev/null
+          psql -tA -c "select 'movements=' || count(*) from stock_movements"
+          psql -tA -c "select 'inconsistent=' || count(*) from check_stock_consistency()"
+      - name: Приёмочные испытания (права, повтор operation_id, перемещение, инвентаризация)
+        run: psql -v ON_ERROR_STOP=1 -f supabase/test/acceptance.sql 2>&1 | grep -E "OK:|FAIL|ERROR|PASSED"
+      - name: Одновременное списание (10, два запроса по 7)
+        run: PSQL="psql -v ON_ERROR_STOP=1 -qtA" bash supabase/test/concurrency.sh
+
+  deploy:
+    name: Публикация на GitHub Pages
+    needs: [flutter, database]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
