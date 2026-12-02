@@ -22,7 +22,8 @@ extension UserRoleX on UserRole {
 class Profile {
   final String id, email, fullName;
   final UserRole role;
-  final String? position, phone;
+  final String? position, phone, avatarUrl;
+  final DateTime? hiredAt;
   final bool isActive;
   final List<String> warehouseIds;
   const Profile({
@@ -32,6 +33,8 @@ class Profile {
     required this.role,
     this.position,
     this.phone,
+    this.avatarUrl,
+    this.hiredAt,
     this.isActive = true,
     this.warehouseIds = const [],
   });
@@ -43,11 +46,16 @@ class Profile {
         role: UserRoleX.parse(_s(j['role'])),
         position: _s(j['position']),
         phone: _s(j['phone']),
+        avatarUrl: _s(j['avatar_url']),
+        hiredAt: _dt(j['hired_at']),
         isActive: j['is_active'] != false,
         warehouseIds: ((j['warehouse_access'] as List?) ?? const [])
             .map((e) => (e as Map)['warehouse_id'].toString())
             .toList(),
       );
+
+  /// Сколько дней сотрудник в команде (null — дата приёма не задана)
+  int? get daysInTeam => hiredAt == null ? null : DateTime.now().difference(hiredAt!).inDays;
 
   String get initials {
     final parts = fullName.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
@@ -59,16 +67,29 @@ class Profile {
 class Warehouse {
   final String id, code, name;
   final String? address, description;
+  final double? lat, lng;
   final bool isActive;
-  const Warehouse({required this.id, required this.code, required this.name, this.address, this.description, this.isActive = true});
+  const Warehouse({
+    required this.id,
+    required this.code,
+    required this.name,
+    this.address,
+    this.description,
+    this.lat,
+    this.lng,
+    this.isActive = true,
+  });
   factory Warehouse.fromJson(Map<String, dynamic> j) => Warehouse(
         id: j['id'] as String,
         code: _s(j['code']) ?? '',
         name: _s(j['name']) ?? '',
         address: _s(j['address']),
         description: _s(j['description']),
+        lat: _dn(j['lat']),
+        lng: _dn(j['lng']),
         isActive: j['is_active'] != false,
       );
+  bool get hasGeo => lat != null && lng != null;
 }
 
 class Category {
@@ -78,13 +99,18 @@ class Category {
         id: j['id'] as String,
         name: _s(j['name']) ?? '',
         icon: _s(j['icon']) ?? 'music_note',
-        color: _s(j['color']) ?? '#7C3AED',
+        color: _s(j['color']) ?? '#F99D1B',
       );
 }
 
 class Product {
   final String id, sku, barcode, name, unit, categoryId;
   final String? brand, description, imagePath;
+  final String? dimensions, country;
+  final double? weightKg;
+  final int? warrantyMonths;
+  final List<SpecEntry> specs;
+  final List<ProductImage> images;
   final double salePrice, minStock, safetyStock;
   final String consumption;
   final bool isDigital, isActive;
@@ -100,6 +126,12 @@ class Product {
     this.brand,
     this.description,
     this.imagePath,
+    this.dimensions,
+    this.country,
+    this.weightKg,
+    this.warrantyMonths,
+    this.specs = const [],
+    this.images = const [],
     this.salePrice = 0,
     this.minStock = 0,
     this.safetyStock = 0,
@@ -120,6 +152,18 @@ class Product {
         brand: _s(j['brand']),
         description: _s(j['description']),
         imagePath: _s(j['image_path']),
+        dimensions: _s(j['dimensions_cm']),
+        country: _s(j['country']),
+        weightKg: _dn(j['weight_kg']),
+        warrantyMonths: (j['warranty_months'] as num?)?.toInt(),
+        specs: ((j['specs'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => SpecEntry(_s(e['k']) ?? '', _s(e['v']) ?? ''))
+            .toList(),
+        images: (((j['product_images'] as List?) ?? const [])
+                .map((e) => ProductImage.fromJson(Map<String, dynamic>.from(e as Map)))
+                .toList())
+          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
         salePrice: _d(j['sale_price']),
         minStock: _d(j['min_stock']),
         safetyStock: _d(j['safety_stock']),
@@ -142,6 +186,32 @@ class Product {
               ? StockLevel.low
               : StockLevel.ok;
   String get displayName => brand == null || brand!.isEmpty ? name : '$brand $name';
+
+  /// Пути всех фото: галерея, а если её нет — основное фото
+  List<String> get galleryPaths {
+    final g = images.map((i) => i.path).toList();
+    if (g.isEmpty && imagePath != null && imagePath!.isNotEmpty) g.add(imagePath!);
+    return g;
+  }
+}
+
+/// Строка характеристики товара («Мензура» — «650 мм»)
+class SpecEntry {
+  final String key, value;
+  const SpecEntry(this.key, this.value);
+}
+
+class ProductImage {
+  final String id, path;
+  final String? caption;
+  final int sortOrder;
+  const ProductImage({required this.id, required this.path, this.caption, this.sortOrder = 0});
+  factory ProductImage.fromJson(Map<String, dynamic> j) => ProductImage(
+        id: _s(j['id']) ?? '',
+        path: _s(j['path']) ?? '',
+        caption: _s(j['caption']),
+        sortOrder: (j['sort_order'] as num?)?.toInt() ?? 0,
+      );
 }
 
 enum StockLevel { ok, low, out, none }
@@ -264,7 +334,8 @@ class Movement {
 
 class Supplier {
   final String id, name;
-  final String? contactPerson, phone, email, address, bin, notes;
+  final String? contactPerson, phone, email, address, bin, notes, city;
+  final double? lat, lng;
   final int leadTimeDays;
   final double? rating;
   final bool isActive;
@@ -277,6 +348,9 @@ class Supplier {
     this.address,
     this.bin,
     this.notes,
+    this.city,
+    this.lat,
+    this.lng,
     this.leadTimeDays = 7,
     this.rating,
     this.isActive = true,
@@ -290,6 +364,9 @@ class Supplier {
         address: _s(j['address']),
         bin: _s(j['bin']),
         notes: _s(j['notes']),
+        city: _s(j['city']),
+        lat: _dn(j['lat']),
+        lng: _dn(j['lng']),
         leadTimeDays: (j['lead_time_days'] as num?)?.toInt() ?? 7,
         rating: _dn(j['rating']),
         isActive: j['is_active'] != false,
@@ -311,8 +388,9 @@ class PurchaseOrder {
   final String id, number, supplierId, warehouseId, status;
   final DateTime? expectedDate, orderedAt, closedAt;
   final DateTime createdAt;
-  final String? comment;
+  final String? comment, carrier, trackingNo;
   final String? supplierName;
+  final Supplier? supplier;
   final List<PurchaseItem> items;
   const PurchaseOrder({
     required this.id,
@@ -325,7 +403,10 @@ class PurchaseOrder {
     this.orderedAt,
     this.closedAt,
     this.comment,
+    this.carrier,
+    this.trackingNo,
     this.supplierName,
+    this.supplier,
     this.items = const [],
   });
   factory PurchaseOrder.fromJson(Map<String, dynamic> j) => PurchaseOrder(
@@ -339,13 +420,40 @@ class PurchaseOrder {
         orderedAt: _dt(j['ordered_at']),
         closedAt: _dt(j['closed_at']),
         comment: _s(j['comment']),
+        carrier: _s(j['carrier']),
+        trackingNo: _s(j['tracking_no']),
         supplierName: _s(_m(j['suppliers'])?['name']),
+        supplier: _m(j['suppliers'])?['id'] == null ? null : Supplier.fromJson(_m(j['suppliers'])!),
         items: ((j['purchase_items'] as List?) ?? const [])
             .map((e) => PurchaseItem.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList(),
       );
   double get total => items.fold(0, (s, i) => s + i.quantity * (i.price ?? 0));
   bool get canReceive => status == 'ordered' || status == 'partial';
+
+  /// Поставка в пути: заказ отправлен и ещё не получен полностью
+  bool get inTransit => canReceive;
+
+  /// Прогресс доставки 0..1: от даты заказа до ожидаемой даты (для грузовика на карте)
+  double get transitProgress {
+    if (status == 'received') return 1;
+    if (!inTransit) return 0;
+    final start = orderedAt ?? createdAt;
+    final end = expectedDate == null ? start.add(const Duration(days: 7)) : expectedDate!.add(const Duration(hours: 18));
+    final total = end.difference(start).inMinutes;
+    if (total <= 0) return 0.97;
+    final done = DateTime.now().difference(start).inMinutes / total;
+    return done.clamp(0.04, 0.97).toDouble();
+  }
+
+  /// Дней до прибытия (отрицательное — просрочено)
+  int? get daysLeft {
+    if (expectedDate == null) return null;
+    final today = DateTime.now();
+    return DateTime(expectedDate!.year, expectedDate!.month, expectedDate!.day)
+        .difference(DateTime(today.year, today.month, today.day))
+        .inDays;
+  }
 
   static const statusTitles = {
     'draft': 'Черновик',
@@ -609,7 +717,7 @@ class CategoryShare {
   const CategoryShare(this.name, this.color, this.quantity, this.operations);
   factory CategoryShare.fromJson(Map<String, dynamic> j) => CategoryShare(
         _s(j['category_name']) ?? '',
-        _s(j['color']) ?? '#7C3AED',
+        _s(j['color']) ?? '#F99D1B',
         _d(j['quantity']),
         (j['operations'] as num?)?.toInt() ?? 0,
       );

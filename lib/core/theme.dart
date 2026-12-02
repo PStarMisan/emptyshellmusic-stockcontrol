@@ -1,36 +1,52 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/background.dart';
+
 /// Единая дизайн-система EmptyShellMusic: цвета, отступы, скругления, типографика.
 class AppColors {
   AppColors._();
-  static const violet = Color(0xFF7C3AED);
-  static const indigo = Color(0xFF6366F1);
-  static const violetLight = Color(0xFFA78BFA);
+  // Палитра из «Словаря цветовых сочетаний» Сандзо Вады (colors.elwyn.co):
+  // №2 Yellow Orange #F99D1B + Dark Tyrian Blue #12354E, №1 Cerulean Blue #0093A5 + English Red #D96629.
+  static const primary = Color(0xFFF99D1B); // Yellow Orange — основной акцент
+  static const primaryLight = Color(0xFFFFC46E);
+  static const primaryDeep = Color(0xFFC46A0A); // для светлой темы (контраст на белом)
+  static const secondary = Color(0xFF0093A5); // Cerulean Blue
+  static const englishRed = Color(0xFFD96629); // English Red
+  static const tyrian = Color(0xFF12354E); // Dark Tyrian Blue
+  static const onPrimary = Color(0xFF12354E);
 
-  // Тёмный графит
-  static const graphite900 = Color(0xFF0F1015);
-  static const graphite800 = Color(0xFF16181F);
-  static const graphite700 = Color(0xFF1E2129);
-  static const graphite600 = Color(0xFF2A2E39);
-  static const graphite400 = Color(0xFF6B7080);
+  // Тёмная тема: глубокие оттенки Dark Tyrian Blue вместо графита
+  static const graphite900 = Color(0xFF09141D);
+  static const graphite800 = Color(0xFF0E1F2C);
+  static const graphite700 = Color(0xFF14293A);
+  static const graphite600 = Color(0xFF1D3A50);
+  static const graphite400 = Color(0xFF6D8496);
 
-  // Светлая тема
-  static const paper = Color(0xFFF6F5FB);
-  static const line = Color(0xFFE6E3F0);
+  // Светлая тема: тёплая бумага
+  static const paper = Color(0xFFFBF7F1);
+  static const line = Color(0xFFEADFD0);
 
   // Семантика
-  static const success = Color(0xFF10B981);
-  static const warning = Color(0xFFF59E0B);
-  static const danger = Color(0xFFEF4444);
-  static const info = Color(0xFF06B6D4);
+  static const success = Color(0xFF2E9E6B);
+  static const warning = Color(0xFFE07A2E);
+  static const danger = Color(0xFFE0453A);
+  static const info = Color(0xFF0093A5);
 
+  /// Логотип, индикаторы, кольцо аватарки: тёплый градиент
   static const brandGradient = LinearGradient(
-    colors: [violet, indigo],
+    colors: [primary, englishRed],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  static Color fromHex(String? hex, {Color fallback = violet}) {
+  /// Шапки с белым текстом: Dark Tyrian Blue → Cerulean Blue
+  static const heroGradient = LinearGradient(
+    colors: [tyrian, Color(0xFF0B6E80)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static Color fromHex(String? hex, {Color fallback = primary}) {
     if (hex == null || hex.length < 7) return fallback;
     final v = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
     return v == null ? fallback : Color(0xFF000000 | v);
@@ -72,16 +88,20 @@ class AppTheme {
   static ThemeData _build(Brightness b) {
     final dark = b == Brightness.dark;
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.violet,
+      seedColor: AppColors.secondary,
       brightness: b,
     ).copyWith(
-      primary: dark ? AppColors.violetLight : AppColors.violet,
-      secondary: AppColors.indigo,
+      primary: dark ? AppColors.primary : AppColors.primaryDeep,
+      onPrimary: dark ? AppColors.onPrimary : Colors.white,
+      primaryContainer: dark ? const Color(0xFF3A2A10) : const Color(0xFFFFE6C2),
+      onPrimaryContainer: dark ? AppColors.primaryLight : const Color(0xFF5A3300),
+      secondary: AppColors.secondary,
+      tertiary: AppColors.englishRed,
       surface: dark ? AppColors.graphite800 : Colors.white,
       surfaceContainerLowest: dark ? AppColors.graphite900 : AppColors.paper,
-      surfaceContainerLow: dark ? AppColors.graphite800 : const Color(0xFFFBFAFE),
-      surfaceContainer: dark ? AppColors.graphite700 : const Color(0xFFF1EFF8),
-      surfaceContainerHigh: dark ? AppColors.graphite600 : const Color(0xFFEAE7F4),
+      surfaceContainerLow: dark ? AppColors.graphite800 : const Color(0xFFFFFCF8),
+      surfaceContainer: dark ? AppColors.graphite700 : const Color(0xFFF6EFE6),
+      surfaceContainerHigh: dark ? AppColors.graphite600 : const Color(0xFFEFE6DA),
       outlineVariant: dark ? AppColors.graphite600 : AppColors.line,
       error: AppColors.danger,
     );
@@ -90,7 +110,9 @@ class AppTheme {
       brightness: b,
       colorScheme: scheme,
       fontFamily: 'Inter',
-      scaffoldBackgroundColor: dark ? AppColors.graphite900 : AppColors.paper,
+      // Фон рисует AppBackground (градиент) — сами экраны прозрачные
+      scaffoldBackgroundColor: Colors.transparent,
+      canvasColor: dark ? AppColors.graphite800 : Colors.white,
     );
     final text = base.textTheme.copyWith(
       headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
@@ -102,24 +124,26 @@ class AppTheme {
     return base.copyWith(
       textTheme: text,
       appBarTheme: AppBarTheme(
-        backgroundColor: dark ? AppColors.graphite900 : AppColors.paper,
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surface,
+        // полупрозрачные «стеклянные» карточки поверх градиента
+        color: dark ? AppColors.graphite800.withValues(alpha: 0.78) : Colors.white.withValues(alpha: 0.86),
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.card,
-          side: BorderSide(color: scheme.outlineVariant),
+          side: BorderSide(color: dark ? Colors.white.withValues(alpha: 0.07) : AppColors.line),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: dark ? AppColors.graphite700 : Colors.white,
+        fillColor: dark ? AppColors.graphite700.withValues(alpha: 0.85) : Colors.white.withValues(alpha: 0.92),
         border: OutlineInputBorder(borderRadius: AppRadius.input, borderSide: BorderSide(color: scheme.outlineVariant)),
         enabledBorder: OutlineInputBorder(borderRadius: AppRadius.input, borderSide: BorderSide(color: scheme.outlineVariant)),
         focusedBorder: OutlineInputBorder(borderRadius: AppRadius.input, borderSide: BorderSide(color: scheme.primary, width: 2)),
@@ -143,21 +167,23 @@ class AppTheme {
         side: BorderSide(color: scheme.outlineVariant),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: dark ? AppColors.graphite800 : Colors.white,
+        backgroundColor: dark ? AppColors.graphite800.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.92),
         indicatorColor: scheme.primary.withValues(alpha: 0.16),
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStatePropertyAll(text.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: dark ? AppColors.graphite800 : Colors.white,
+        backgroundColor: dark ? AppColors.graphite900.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.6),
         indicatorColor: scheme.primary.withValues(alpha: 0.16),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
-        TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+      // Каждая страница рисует градиентный фон внутри перехода (см. BackgroundPageTransitionsBuilder)
+      pageTransitionsTheme: PageTransitionsTheme(builders: {
+        for (final p in TargetPlatform.values)
+          p: p == TargetPlatform.android
+              ? const BackgroundPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder())
+              : const BackgroundPageTransitionsBuilder(FadeUpwardsPageTransitionsBuilder()),
       }),
     );
   }

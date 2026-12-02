@@ -15,7 +15,7 @@ class Repository {
   static const _timeout = Duration(seconds: 20);
   static const productFields =
       'id, sku, barcode, name, brand, description, category_id, unit, sale_price, min_stock, safety_stock, '
-      'consumption, is_digital, image_path, is_active';
+      'consumption, is_digital, image_path, is_active, specs, weight_kg, dimensions_cm, country, warranty_months';
   static const productShort = 'id, sku, barcode, name, brand, unit, image_path, category_id, is_digital';
   static const balanceFields = 'id, product_id, warehouse_id, quantity, min_quantity, location, version, updated_at';
 
@@ -79,7 +79,8 @@ class Repository {
   Future<Product?> product(String id) => _run(() async {
         final r = await db
             .from('products')
-            .select('$productFields, categories(id, name, icon, color), stock_balances($balanceFields)')
+            .select('$productFields, categories(id, name, icon, color), stock_balances($balanceFields), '
+                'product_images(id, path, caption, sort_order)')
             .eq('id', id)
             .maybeSingle();
         return r == null ? null : Product.fromJson(r);
@@ -121,6 +122,13 @@ class Repository {
         }
         await db.from('products').update(data).eq('id', id);
         return id;
+      });
+
+  /// Фото для витрины на главном экране (случайный порядок)
+  Future<List<String>> showcaseImages({int limit = 18}) => _run(() async {
+        final r = await db.from('products').select('image_path').not('image_path', 'is', null).eq('is_active', true).limit(60);
+        final paths = _rows(r).map((m) => m['image_path'] as String).toList()..shuffle();
+        return paths.take(limit).toList();
       });
 
   String productImageUrl(String path) => db.storage.from(AppConfig.productImagesBucket).getPublicUrl(path);
@@ -257,7 +265,8 @@ class Repository {
         }
       });
 
-  static const orderSelect = '*, suppliers(name), purchase_items(*, products($productShort))';
+  static const orderSelect =
+      '*, suppliers(id, name, city, lat, lng, lead_time_days, address), purchase_items(*, products($productShort))';
 
   Future<List<PurchaseOrder>> purchaseOrders({String? status}) => _run(() async {
         var q = db.from('purchase_orders').select(orderSelect);
@@ -424,8 +433,30 @@ class Repository {
         }
       });
 
-  Future<void> updateOwnProfile(String id, {required String fullName, String? phone, String? position}) =>
-      _run(() async {
-        await db.from('profiles').update({'full_name': fullName, 'phone': phone, 'position': position}).eq('id', id);
+  /// Свой профиль: имя и телефон. Должность меняет только руководитель (проверяет триггер в БД).
+  Future<void> updateOwnProfile(String id, {required String fullName, String? phone}) => _run(() async {
+        await db.from('profiles').update({'full_name': fullName, 'phone': phone}).eq('id', id);
+      });
+
+  /// Руководитель: должность и дата приёма сотрудника
+  Future<void> setPosition(String userId, String? position, DateTime? hiredAt) => _run(() async {
+        await db.from('profiles').update({
+          'position': (position ?? '').trim().isEmpty ? null : position!.trim(),
+          'hired_at': hiredAt?.toIso8601String().substring(0, 10),
+        }).eq('id', userId);
+      });
+
+  /// Аватарка: загрузка в avatars/{uid}/... (политика Storage пускает только в свою папку)
+  Future<String> uploadAvatar(String userId, Uint8List bytes, String ext) => _run(() async {
+        final path = '$userId/avatar-${DateTime.now().millisecondsSinceEpoch}.$ext';
+        await db.storage.from(AppConfig.avatarsBucket).uploadBinary(path, bytes,
+            fileOptions: FileOptions(contentType: ext == 'png' ? 'image/png' : 'image/jpeg', upsert: true));
+        final url = db.storage.from(AppConfig.avatarsBucket).getPublicUrl(path);
+        await db.from('profiles').update({'avatar_url': url}).eq('id', userId);
+        return url;
+      });
+
+  Future<void> removeAvatar(String userId) => _run(() async {
+        await db.from('profiles').update({'avatar_url': null}).eq('id', userId);
       });
 }

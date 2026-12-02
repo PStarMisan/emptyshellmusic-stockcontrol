@@ -29,8 +29,8 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final base = dark ? AppColors.graphite700 : const Color(0xFFE9E6F2);
-    final hi = dark ? AppColors.graphite600 : const Color(0xFFF7F5FC);
+    final base = dark ? AppColors.graphite700 : const Color(0xFFEFE7DC);
+    final hi = dark ? AppColors.graphite600 : const Color(0xFFFBF6EF);
     return AnimatedBuilder(
       animation: _c,
       child: widget.child,
@@ -179,7 +179,7 @@ class _IllustrationPainter extends CustomPainter {
         canvas.save();
         canvas.translate(c.dx, c.dy);
         canvas.rotate(t * 2 * math.pi);
-        final disc = Paint()..color = dark ? const Color(0xFF0B0B10) : const Color(0xFF26222F);
+        final disc = Paint()..color = dark ? const Color(0xFF0B0B10) : const Color(0xFF1A2A38);
         canvas.drawCircle(Offset.zero, r * 0.62, disc);
         final groove = Paint()
           ..style = PaintingStyle.stroke

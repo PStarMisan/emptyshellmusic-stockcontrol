@@ -49,4 +49,12 @@ void main() {
     expect(Fmt.relative(DateTime(2026, 12, 1, 14, 30), now: now), 'вчера 14:30');
     expect(Fmt.relative(DateTime(2026, 11, 20, 8, 0), now: now), '20.11.2026 08:00');
   });
+
+  test('стаж сотрудника', () {
+    expect(Fmt.days(1), '1 день');
+    expect(Fmt.days(45), '45 дней');
+    expect(Fmt.days(400), '1 год 1 мес.');
+    expect(Fmt.days(800), '2 года 2 мес.');
+    expect(Fmt.days(1830), '5 лет');
+  });
 }

@@ -33,6 +33,7 @@ class AppConfig {
 
   static const productImagesBucket = 'product-images';
   static const attachmentsBucket = 'attachments';
+  static const avatarsBucket = 'avatars';
 }
 
 /// Тестовые аккаунты для Debug-режима (пароль — в DEBUG_PASSWORD).

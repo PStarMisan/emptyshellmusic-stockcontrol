@@ -5,6 +5,8 @@ import '../../core/app_scope.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/barcode.dart';
+import '../../widgets/gallery.dart';
 import '../../widgets/movement_tile.dart';
 import '../../widgets/states.dart';
 import '../../widgets/ui.dart';
@@ -46,21 +48,32 @@ class ProductPage extends StatelessWidget {
         builder: (context, d, reload) => LayoutBuilder(builder: (context, c) {
           final wide = c.maxWidth >= 900;
           final info = _info(context, d, reload);
+          final specs = _specs(context, d.product);
           final stock = _stock(context, d.product);
           final history = _history(context, d);
           return ListView(padding: const EdgeInsets.all(AppSpacing.lg), children: [
             if (wide)
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: info),
+                Expanded(child: FadeIn(index: 0, child: info)),
                 const SizedBox(width: AppSpacing.lg),
-                Expanded(child: Column(children: [stock, const SizedBox(height: AppSpacing.lg), history])),
+                Expanded(
+                  child: Column(children: [
+                    FadeIn(index: 1, child: specs),
+                    const SizedBox(height: AppSpacing.lg),
+                    FadeIn(index: 2, child: stock),
+                    const SizedBox(height: AppSpacing.lg),
+                    FadeIn(index: 3, child: history),
+                  ]),
+                ),
               ])
             else ...[
-              info,
+              FadeIn(index: 0, child: info),
               const SizedBox(height: AppSpacing.lg),
-              stock,
+              FadeIn(index: 1, child: specs),
               const SizedBox(height: AppSpacing.lg),
-              history,
+              FadeIn(index: 2, child: stock),
+              const SizedBox(height: AppSpacing.lg),
+              FadeIn(index: 3, child: history),
             ],
           ]);
         }),
@@ -75,24 +88,24 @@ class ProductPage extends StatelessWidget {
     final cat = app.category(p.categoryId);
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Center(
-          child: Stack(children: [
-            Hero(
-              tag: 'product-${p.id}',
-              child: ProductThumb(imagePath: p.imagePath, categoryId: p.categoryId, size: 220, radius: 24),
-            ),
-            if (app.canEditCatalog)
-              Positioned(
-                right: 8,
-                bottom: 8,
-                child: IconButton.filledTonal(
-                  tooltip: 'Загрузить фото',
-                  icon: const Icon(Icons.photo_camera_outlined),
-                  onPressed: () => _uploadPhoto(context, p, reload),
-                ),
+        Stack(children: [
+          ProductGallery(
+            paths: p.galleryPaths,
+            captions: [for (final i in p.images) i.caption],
+            heroTag: 'product-${p.id}',
+            categoryId: p.categoryId,
+          ),
+          if (app.canEditCatalog)
+            Positioned(
+              right: 14,
+              top: 10,
+              child: IconButton.filledTonal(
+                tooltip: 'Загрузить фото',
+                icon: const Icon(Icons.photo_camera_outlined),
+                onPressed: () => _uploadPhoto(context, p, reload),
               ),
-          ]),
-        ),
+            ),
+        ]),
         const SizedBox(height: AppSpacing.lg),
         if (app.canEditCatalog)
           Align(
@@ -115,13 +128,14 @@ class ProductPage extends StatelessWidget {
           if (cat != null) StatusChip(cat.name, color: AppColors.fromHex(cat.color), icon: categoryIcon(cat.icon)),
           StatusChip(switch (p.consumption) { 'high' => 'Высокий расход', 'low' => 'Низкий расход', _ => 'Средний расход' },
               color: AppColors.info),
-          if (p.isDigital) const StatusChip('Виртуальная покупка', color: AppColors.violet, icon: Icons.cloud_download_outlined),
+          if (p.isDigital) const StatusChip('Виртуальная покупка', color: AppColors.primary, icon: Icons.cloud_download_outlined),
         ]),
         const SizedBox(height: AppSpacing.md),
         if (p.description != null) Text(p.description!, style: t.bodyMedium),
         const Divider(height: 32),
         InfoRow('Артикул', p.sku),
-        InfoRow('Штрихкод', p.barcode),
+        InfoRow('Штрихкод', null,
+            valueWidget: Align(alignment: Alignment.centerLeft, child: BarcodeView(p.barcode, height: 46))),
         InfoRow('Единица', Fmt.unitName(p.unit)),
         InfoRow('Цена продажи', Fmt.money(p.salePrice)),
         if (app.canSeeCosts)
@@ -151,6 +165,74 @@ class ProductPage extends StatelessWidget {
     );
   }
 
+  /// Характеристики: вес, габариты, страна, гарантия + характеристики категории
+  Widget _specs(BuildContext context, Product p) {
+    final t = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final quick = <(IconData, String, String)>[
+      if (p.weightKg != null) (Icons.scale_rounded, 'Вес', '${Fmt.qty(p.weightKg!)} кг'),
+      if (p.dimensions != null && p.dimensions != '—') (Icons.straighten_rounded, 'Габариты, см', p.dimensions!),
+      if (p.country != null && p.country != '—') (Icons.public_rounded, 'Производство', p.country!),
+      (Icons.verified_user_rounded, 'Гарантия', (p.warrantyMonths ?? 0) == 0 ? 'нет' : '${p.warrantyMonths} мес.'),
+    ];
+    return AppCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.tune_rounded, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text('Характеристики', style: t.titleMedium)),
+        ]),
+        const SizedBox(height: AppSpacing.md),
+        LayoutBuilder(builder: (context, c) {
+          final cols = c.maxWidth > 520 ? 4 : 2;
+          final w = (c.maxWidth - (cols - 1) * 8) / cols;
+          return Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (icon, label, value) in quick)
+              SizedBox(
+                width: w,
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    gradient: LinearGradient(colors: [
+                      AppColors.primary.withValues(alpha: 0.14),
+                      AppColors.secondary.withValues(alpha: 0.06),
+                    ]),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(icon, size: 18, color: scheme.primary),
+                    const SizedBox(height: 6),
+                    Text(value, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    Text(label, style: t.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  ]),
+                ),
+              ),
+          ]);
+        }),
+        if (p.specs.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          for (var i = 0; i < p.specs.length; i++)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: i.isEven ? scheme.onSurface.withValues(alpha: 0.035) : null,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(flex: 5, child: Text(p.specs[i].key, style: TextStyle(color: scheme.onSurfaceVariant))),
+                const SizedBox(width: 8),
+                Expanded(flex: 6, child: Text(p.specs[i].value, style: const TextStyle(fontWeight: FontWeight.w600))),
+              ]),
+            ),
+        ] else
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Text('Характеристики пока не заполнены', style: t.bodySmall),
+          ),
+      ]),
+    );
+  }
+
   Widget _stock(BuildContext context, Product p) {
     final app = context.app;
     final t = Theme.of(context).textTheme;
@@ -164,12 +246,27 @@ class ProductPage extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         if (p.balances.isEmpty)
           const Padding(padding: EdgeInsets.all(16), child: Text('Товар не хранится на доступных вам складах')),
-        for (final b in p.balances)
+        for (final b in p.balances) ...[
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.warehouse_rounded, color: b.isOut ? AppColors.danger : (b.isLow ? AppColors.warning : AppColors.success)),
             title: Text(app.warehouseName(b.warehouseId)),
-            subtitle: Text('Место: ${b.location ?? '—'} · мин. ${Fmt.qty(b.minQuantity)}'),
+            subtitle: Row(children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.shelves, size: 12),
+                  const SizedBox(width: 4),
+                  Text(b.location ?? 'без места', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                ]),
+              ),
+              const SizedBox(width: 6),
+              Flexible(child: Text('мин. ${Fmt.qty(b.minQuantity)}', overflow: TextOverflow.ellipsis)),
+            ]),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               AnimatedQty(b.quantity, unit: p.unit, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               if (app.role == UserRole.manager || app.role == UserRole.storekeeper)
@@ -180,6 +277,8 @@ class ProductPage extends StatelessWidget {
                 ),
             ]),
           ),
+          _FillBar(quantity: b.quantity, min: b.minQuantity),
+        ],
       ]),
     );
   }
@@ -245,5 +344,35 @@ class ProductPage extends StatelessWidget {
     } catch (e) {
       if (context.mounted) showError(context, e);
     }
+  }
+}
+
+
+/// Полоска заполненности: остаток относительно двойного минимума (анимируется при изменении)
+class _FillBar extends StatelessWidget {
+  const _FillBar({required this.quantity, required this.min});
+  final double quantity, min;
+  @override
+  Widget build(BuildContext context) {
+    final cap = (min <= 0 ? 10 : min * 2).toDouble();
+    final v = (quantity / cap).clamp(0.0, 1.0);
+    final color = quantity <= 0 ? AppColors.danger : (quantity < min ? AppColors.warning : AppColors.success);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: v),
+        duration: const Duration(milliseconds: 900),
+        curve: Curves.easeOutCubic,
+        builder: (_, x, _) => ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(
+            value: x,
+            minHeight: 5,
+            color: color,
+            backgroundColor: color.withValues(alpha: 0.12),
+          ),
+        ),
+      ),
+    );
   }
 }

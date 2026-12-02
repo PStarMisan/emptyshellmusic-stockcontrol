@@ -4,6 +4,7 @@ import '../../core/app_scope.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/fx.dart';
 import '../../widgets/states.dart';
 import '../../widgets/ui.dart';
 
@@ -129,7 +130,10 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
     setState(() => _busy = true);
     try {
       await action();
-      if (mounted) showSuccess(context, success);
+      if (mounted) {
+        celebrate(context, icon: Icons.fact_check_rounded);
+        showSuccess(context, success);
+      }
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {

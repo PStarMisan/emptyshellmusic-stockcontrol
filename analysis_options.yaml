@@ -4,6 +4,9 @@ analyzer:
   exclude:
     - build/**
     - tools/**
+    - android/**
+    - web/**
+    - windows/**
   errors:
     deprecated_member_use: ignore
 

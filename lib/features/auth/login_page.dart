@@ -5,6 +5,7 @@ import '../../core/config.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/fx.dart';
 import '../../widgets/ui.dart';
 
 class LoginPage extends StatefulWidget {
@@ -72,40 +73,32 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
+    final scheme = Theme.of(context).colorScheme;
+    final wide = MediaQuery.sizeOf(context).width >= 980 && AppConfig.debugLoginEnabled;
     final form = _buildForm(t);
+    final debug = AppConfig.debugLoginEnabled ? _DebugPanel(onPick: _debugLogin, busyEmail: _busyEmail) : null;
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(-0.8, -0.9),
-            radius: 1.4,
-            colors: [AppColors.violet.withValues(alpha: 0.28), Theme.of(context).scaffoldBackgroundColor],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: wide && AppConfig.debugLoginEnabled
-                  ? ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1000),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: form),
-                        const SizedBox(width: AppSpacing.xl),
-                        Expanded(child: _DebugPanel(onPick: _debugLogin, busyEmail: _busyEmail)),
-                      ]),
-                    )
-                  : ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 460),
-                      child: Column(children: [
-                        form,
-                        if (AppConfig.debugLoginEnabled) ...[
-                          const SizedBox(height: AppSpacing.xl),
-                          _DebugPanel(onPick: _debugLogin, busyEmail: _busyEmail),
-                        ],
-                      ]),
-                    ),
+      // Минималистичный экран входа в стиле Material 3: ровный фон, две карточки
+      backgroundColor: scheme.surfaceContainerLowest,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: wide ? 940 : 440),
+              child: wide
+                  ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(child: FadeIn(index: 0, child: form)),
+                      const SizedBox(width: AppSpacing.lg),
+                      Expanded(child: FadeIn(index: 2, child: debug!)),
+                    ])
+                  : Column(children: [
+                      FadeIn(index: 0, child: form),
+                      if (debug != null) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        FadeIn(index: 2, child: debug),
+                      ],
+                    ]),
             ),
           ),
         ),
@@ -114,18 +107,12 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _buildForm(TextTheme t) {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    return _SurfaceCard(
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(gradient: AppColors.brandGradient, borderRadius: BorderRadius.circular(16)),
-              child: const Icon(Icons.graphic_eq_rounded, color: Colors.white, size: 30),
-            ),
+            const AppLogo(size: 56),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -184,7 +171,7 @@ class _LoginPageState extends State<LoginPage> {
           FilledButton(
             onPressed: _busy ? null : _submit,
             child: _busy
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const EqualizerLoader(size: 22, color: Colors.white)
                 : Text(_register ? 'Зарегистрироваться' : 'Войти'),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -204,7 +191,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-/// Debug-режим: быстрый вход под любым тестовым аккаунтом
+/// Debug-режим: быстрый вход под любым тестовым аккаунтом (списком в стиле Material)
 class _DebugPanel extends StatelessWidget {
   const _DebugPanel({required this.onPick, required this.busyEmail});
   final void Function(DebugAccount) onPick;
@@ -213,43 +200,70 @@ class _DebugPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return AppCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final scheme = Theme.of(context).colorScheme;
+    return _SurfaceCard(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.bug_report_rounded, color: AppColors.warning),
-          const SizedBox(width: 8),
-          Expanded(child: Text('Debug-режим: вход в один клик', style: t.titleMedium)),
-          const StatusChip('12 аккаунтов', color: AppColors.warning),
+          Icon(Icons.bug_report_outlined, color: scheme.tertiary),
+          const SizedBox(width: 10),
+          Expanded(child: Text('Debug-режим', style: t.titleMedium)),
+          Text('${debugAccounts.length} аккаунтов', style: t.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
         ]),
         const SizedBox(height: 4),
-        Text('Тестовые пользователи всех 4 ролей с разными правами и складами.', style: t.bodySmall),
-        const SizedBox(height: AppSpacing.md),
+        Text('Вход в один клик под любым тестовым пользователем', style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        const SizedBox(height: AppSpacing.sm),
         for (final role in UserRole.values) ...[
           Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 4),
-            child: Text(role.title.toUpperCase(),
-                style: t.labelSmall?.copyWith(letterSpacing: 1.2, color: Theme.of(context).colorScheme.primary)),
+            padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+            child: Text(role.title, style: t.labelLarge?.copyWith(color: scheme.primary)),
           ),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final a in debugAccounts.where((a) => a.role == role.name))
-              ActionChip(
-                avatar: busyEmail == a.email
-                    ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Icon(_roleIcon(role), size: 16),
-                label: Text('${a.name} · ${a.note}'),
-                onPressed: busyEmail == null ? () => onPick(a) : null,
+          for (final a in debugAccounts.where((a) => a.role == role.name))
+            ListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+              leading: CircleAvatar(
+                radius: 16,
+                backgroundColor: scheme.primaryContainer,
+                child: Icon(_roleIcon(role), size: 16, color: scheme.onPrimaryContainer),
               ),
-          ]),
+              title: Text(a.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(a.note),
+              trailing: busyEmail == a.email
+                  ? const EqualizerLoader(size: 18, bars: 4)
+                  : Icon(Icons.login_rounded, size: 18, color: scheme.onSurfaceVariant),
+              onTap: busyEmail == null ? () => onPick(a) : null,
+            ),
         ],
       ]),
     );
   }
 
   IconData _roleIcon(UserRole r) => switch (r) {
-        UserRole.manager => Icons.workspace_premium_rounded,
-        UserRole.storekeeper => Icons.inventory_rounded,
-        UserRole.buyer => Icons.shopping_cart_rounded,
-        UserRole.employee => Icons.person_rounded,
+        UserRole.manager => Icons.workspace_premium_outlined,
+        UserRole.storekeeper => Icons.inventory_2_outlined,
+        UserRole.buyer => Icons.shopping_cart_outlined,
+        UserRole.employee => Icons.person_outline_rounded,
       };
 }
 
+/// Непрозрачная карточка Material 3 (без «стекла»)
+class _SurfaceCard extends StatelessWidget {
+  const _SurfaceCard({required this.child, this.padding = const EdgeInsets.all(AppSpacing.xl)});
+  final Widget child;
+  final EdgeInsets padding;
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      elevation: 0,
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+  }
+}

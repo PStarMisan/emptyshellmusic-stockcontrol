@@ -50,6 +50,9 @@ class Fmt {
   static String weekday(DateTime d) => DateFormat('E', 'ru').format(d);
   static String dayMonth(DateTime d) => DateFormat('d MMM', 'ru').format(d);
 
+  /// «среда, 2 декабря»
+  static String longDate(DateTime d) => DateFormat('EEEE, d MMMM', 'ru').format(d.toLocal());
+
   /// «сегодня 14:05», «вчера 09:12», «28.11.2026 18:00»
   static String relative(DateTime? d, {DateTime? now}) {
     if (d == null) return '—';
@@ -71,5 +74,16 @@ class Fmt {
     if (m10 == 1 && m100 != 11) return one;
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
     return many;
+  }
+
+  /// Стаж: 45 → «45 дней», 400 → «1 год 1 мес.», 800 → «2 года 2 мес.»
+  static String days(int d) {
+    if (d < 60) return '$d ${plural(d, 'день', 'дня', 'дней')}';
+    final y = d ~/ 365, m = (d % 365) ~/ 30;
+    final parts = <String>[
+      if (y > 0) '$y ${plural(y, 'год', 'года', 'лет')}',
+      if (m > 0) '$m мес.',
+    ];
+    return parts.join(' ');
   }
 }

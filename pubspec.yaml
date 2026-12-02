@@ -22,6 +22,10 @@ dependencies:
   mobile_scanner: '>=7.0.0 <8.0.0'
   image_picker: '>=1.1.0 <3.0.0'
 
+  # Карта складов и маршруты поставок (OpenStreetMap / CARTO)
+  flutter_map: '>=8.2.0 <9.0.0'
+  latlong2: '>=0.9.1 <0.11.0'
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

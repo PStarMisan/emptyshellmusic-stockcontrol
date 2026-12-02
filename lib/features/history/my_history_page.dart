@@ -36,7 +36,7 @@ class MyHistoryPage extends StatelessWidget {
                   title: 'Получено (операций)',
                   value: '$issued',
                   icon: Icons.outbox_rounded,
-                  color: AppColors.indigo,
+                  color: AppColors.secondary,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

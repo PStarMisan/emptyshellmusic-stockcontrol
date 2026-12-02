@@ -78,4 +78,77 @@ void main() {
     expect(r.balanceAfter, 3);
     expect(r.movementId, 77);
   });
+
+  test('товар: характеристики, вес и галерея из JSON', () {
+    final p = Product.fromJson({
+      'id': 'p1',
+      'sku': 'ESM-GTR-001',
+      'barcode': '2000010000000',
+      'name': 'Акустическая гитара F310',
+      'unit': 'pcs',
+      'category_id': 'c1',
+      'image_path': 'gallery/ESM-GTR-001-1.jpg',
+      'weight_kg': '2.10',
+      'dimensions_cm': '104 × 40 × 12',
+      'country': 'Индонезия',
+      'warranty_months': 24,
+      'specs': [
+        {'k': 'Мензура', 'v': '650 мм'},
+        {'k': 'Количество ладов', 'v': '20'},
+      ],
+      'product_images': [
+        {'id': 'i3', 'path': 'gallery/ESM-GTR-001-3.jpg', 'caption': 'На складе', 'sort_order': 3},
+        {'id': 'i1', 'path': 'gallery/ESM-GTR-001-1.jpg', 'caption': 'Общий вид', 'sort_order': 1},
+        {'id': 'i2', 'path': 'gallery/ESM-GTR-001-2.jpg', 'caption': 'Крупный план', 'sort_order': 2},
+      ],
+    });
+    expect(p.weightKg, 2.1);
+    expect(p.warrantyMonths, 24);
+    expect(p.specs.first.key, 'Мензура');
+    expect(p.specs.first.value, '650 мм');
+    expect(p.galleryPaths, ['gallery/ESM-GTR-001-1.jpg', 'gallery/ESM-GTR-001-2.jpg', 'gallery/ESM-GTR-001-3.jpg']);
+    expect(p.images.first.caption, 'Общий вид');
+  });
+
+  test('товар без галереи показывает основное фото', () {
+    final p = Product.fromJson({'id': 'p2', 'image_path': 'products/x.png'});
+    expect(p.galleryPaths, ['products/x.png']);
+    expect(Product.fromJson({'id': 'p3'}).galleryPaths, isEmpty);
+  });
+
+  test('поставка в пути: прогресс грузовика и дни до прибытия', () {
+    final now = DateTime.now();
+    PurchaseOrder po(String status, {int orderedDaysAgo = 4, int expectedIn = 4}) => PurchaseOrder(
+          id: 'o',
+          number: 'PO-1',
+          supplierId: 's',
+          warehouseId: 'w',
+          status: status,
+          createdAt: now.subtract(Duration(days: orderedDaysAgo)),
+          orderedAt: now.subtract(Duration(days: orderedDaysAgo)),
+          expectedDate: DateTime(now.year, now.month, now.day).add(Duration(days: expectedIn)),
+        );
+    final half = po('ordered');
+    expect(half.inTransit, isTrue);
+    expect(half.transitProgress, inInclusiveRange(0.3, 0.7));
+    expect(half.daysLeft, 4);
+    expect(po('received').transitProgress, 1);
+    expect(po('draft').transitProgress, 0);
+    expect(po('ordered', orderedDaysAgo: 10, expectedIn: -3).transitProgress, 0.97);
+    expect(po('partial', orderedDaysAgo: 10, expectedIn: -3).daysLeft, -3);
+  });
+
+  test('профиль: аватарка и стаж', () {
+    final p = Profile.fromJson({
+      'id': 'u1',
+      'email': 'a@b.c',
+      'full_name': 'Алия Жумабекова',
+      'role': 'employee',
+      'avatar_url': 'https://x/avatars/u1/a.jpg',
+      'hired_at': DateTime.now().subtract(const Duration(days: 40)).toIso8601String().substring(0, 10),
+    });
+    expect(p.avatarUrl, endsWith('a.jpg'));
+    expect(p.daysInTeam, inInclusiveRange(39, 41));
+    expect(p.initials, 'АЖ');
+  });
 }

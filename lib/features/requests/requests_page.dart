@@ -6,6 +6,8 @@ import '../../core/format.dart';
 import '../../core/ids.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/fx.dart';
+import '../../widgets/home_banner.dart';
 import '../../widgets/states.dart';
 import '../../widgets/ui.dart';
 import '../operations/product_picker.dart';
@@ -35,6 +37,11 @@ class _RequestsPageState extends State<RequestsPage> {
             )
           : null,
       body: Column(children: [
+        if (widget.mine)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+            child: HomeBanner(subtitle: 'Струны, кабели, медиаторы и всё для работы — оформите заявку, кладовщик выдаст со склада'),
+          ),
         SizedBox(
           height: 52,
           child: ListView(
@@ -184,7 +191,7 @@ class RequestPage extends StatelessWidget {
                           height: 6,
                           decoration: BoxDecoration(
                             color: i <= stepIndex
-                                ? (r.status == 'rejected' && i == 1 ? AppColors.danger : AppColors.violet)
+                                ? (r.status == 'rejected' && i == 1 ? AppColors.danger : AppColors.primary)
                                 : Theme.of(context).colorScheme.outlineVariant,
                             borderRadius: BorderRadius.circular(3),
                           ),
@@ -324,7 +331,10 @@ class _IssueButtonState extends State<_IssueButton> {
     setState(() => _busy = true);
     try {
       final dup = await context.repo.issueRequest(_op, r.id);
-      if (mounted) showSuccess(context, dup ? 'Заявка уже была выдана этим запросом' : 'Товар выдан ${r.employeeName ?? ''}');
+      if (mounted) {
+        if (!dup) celebrate(context, icon: Icons.outbox_rounded);
+        showSuccess(context, dup ? 'Заявка уже была выдана этим запросом' : 'Товар выдан ${r.employeeName ?? ''}');
+      }
     } catch (e) {
       if (!mounted) return;
       final err = AppError.from(e);
@@ -413,6 +423,7 @@ class _RequestCreatePageState extends State<RequestCreatePage> {
     try {
       await context.repo.createRequest(_warehouseId!, payload, _comment.text.trim().isEmpty ? null : _comment.text.trim());
       if (!mounted) return;
+      celebrate(context, color: AppColors.secondary, icon: Icons.send_rounded);
       showSuccess(context, 'Заявка отправлена');
       Navigator.pop(context);
     } catch (e) {

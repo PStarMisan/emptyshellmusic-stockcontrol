@@ -4,6 +4,7 @@ import '../../core/app_scope.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/geo.dart';
 import '../../widgets/states.dart';
 import '../../widgets/ui.dart';
 import '../catalog/product_page.dart';
@@ -71,7 +72,7 @@ class _RecommendationsTabState extends State<RecommendationsTab> {
             AppCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  const Icon(Icons.functions_rounded, color: AppColors.violet),
+                  const Icon(Icons.functions_rounded, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(child: Text('Закуп = max(0, расход/день × период + страх. запас − остаток − в пути)',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600))),
@@ -169,7 +170,7 @@ class _RecommendationsTabState extends State<RecommendationsTab> {
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('+${Fmt.qtyUnit(r.recommended, r.unit)}',
-                style: t.titleSmall?.copyWith(color: AppColors.violet, fontWeight: FontWeight.w800)),
+                style: t.titleSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
             if (r.lastPrice != null) Text(Fmt.money(r.cost), style: t.labelSmall),
           ]),
         ]),
@@ -271,6 +272,16 @@ class _OrdersTabState extends State<OrdersTab> {
           '${o.items.isNotEmpty ? ' · позиций ${o.items.length}' : ''}',
           style: t.bodySmall,
         ),
+        // Грузовик едет от поставщика к складу (для отправленных и полученных заказов)
+        if (o.inTransit || o.status == 'received') ...[
+          const SizedBox(height: 6),
+          TruckProgress(
+            progress: o.transitProgress,
+            delivered: o.status == 'received',
+            color: overdue ? AppColors.danger : AppColors.primary,
+          ),
+          Text(_eta(o, overdue), style: t.labelSmall?.copyWith(color: overdue ? AppColors.danger : null)),
+        ],
         if (o.items.isNotEmpty && (o.status == 'partial' || o.status == 'ordered')) ...[
           const SizedBox(height: 8),
           ClipRRect(
@@ -282,5 +293,16 @@ class _OrdersTabState extends State<OrdersTab> {
         ],
       ]),
     );
+  }
+
+  static String _eta(PurchaseOrder o, bool overdue) {
+    if (o.status == 'received') return 'Доставлено ${Fmt.date(o.closedAt)}';
+    final carrier = o.carrier == null ? '' : ' · ${o.carrier}';
+    final d = o.daysLeft;
+    if (d == null) return 'В пути$carrier';
+    if (overdue || d < 0) return 'Опаздывает на ${-d} ${Fmt.plural(-d, 'день', 'дня', 'дней')}$carrier';
+    if (d == 0) return 'Прибудет сегодня$carrier';
+    if (d == 1) return 'Прибудет завтра$carrier';
+    return 'В пути · ещё $d ${Fmt.plural(d, 'день', 'дня', 'дней')}$carrier';
   }
 }

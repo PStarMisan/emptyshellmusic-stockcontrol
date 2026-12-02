@@ -54,7 +54,7 @@ class InventoryListPage extends StatelessWidget {
                   Text('${app.warehouseName(s.warehouseId)} · ${s.createdByName ?? ''}', style: t.bodyMedium),
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, runSpacing: 4, children: [
-                    StatusChip('Позиций ${s.itemCount}', color: AppColors.indigo),
+                    StatusChip('Позиций ${s.itemCount}', color: AppColors.secondary),
                     StatusChip('Посчитано ${s.counted}', color: AppColors.info),
                     if (s.surplus > 0) StatusChip('Излишки ${s.surplus}', color: AppColors.success),
                     if (s.shortage > 0) StatusChip('Недостачи ${s.shortage}', color: AppColors.danger),
