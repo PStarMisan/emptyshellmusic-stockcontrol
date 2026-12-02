@@ -1,0 +1,46 @@
+name: empty_shell_music
+description: "EmptyShellMusic StockControl — складской учёт музыкального магазина (Android, Web, Windows) на Flutter + Supabase."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Backend: Auth, PostgreSQL (REST/RPC), Storage, Realtime
+  supabase_flutter: '>=2.8.0 <3.0.0'
+
+  # UI и утилиты
+  intl: any
+  fl_chart: '>=0.69.0 <2.0.0'
+  shared_preferences: '>=2.3.0 <4.0.0'
+  mobile_scanner: '>=7.0.0 <8.0.0'
+  image_picker: '>=1.1.0 <3.0.0'
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: '>=4.0.0 <8.0.0'
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-ExtraBold.ttf
+          weight: 800
