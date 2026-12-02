@@ -1,0 +1,430 @@
+{
+ "ESM-GTR-001": {
+  "kind": "acoustic",
+  "label": "F310"
+ },
+ "ESM-GTR-002": {
+  "kind": "classical",
+  "label": "C40"
+ },
+ "ESM-GTR-003": {
+  "kind": "acoustic",
+  "label": "CD-60S"
+ },
+ "ESM-GTR-004": {
+  "kind": "acoustic",
+  "label": "AD810"
+ },
+ "ESM-GTR-005": {
+  "kind": "strat",
+  "label": "Strat"
+ },
+ "ESM-GTR-006": {
+  "kind": "lespaul",
+  "label": "Les Paul"
+ },
+ "ESM-GTR-007": {
+  "kind": "super",
+  "label": "GRX70QA"
+ },
+ "ESM-GTR-008": {
+  "kind": "tele",
+  "label": "Tele"
+ },
+ "ESM-GTR-009": {
+  "kind": "bass_p",
+  "label": "PJ"
+ },
+ "ESM-GTR-010": {
+  "kind": "bass_h",
+  "label": "GSR200"
+ },
+ "ESM-GTR-011": {
+  "kind": "bass_h",
+  "label": "TRBX174"
+ },
+ "ESM-GTR-012": {
+  "kind": "acoustic",
+  "label": "Earth 70"
+ },
+ "ESM-GTR-013": {
+  "kind": "super",
+  "label": "RG421"
+ },
+ "ESM-GTR-014": {
+  "kind": "strat",
+  "label": "Mustang"
+ },
+ "ESM-KEY-001": {
+  "kind": "arranger",
+  "label": "PSR-E383"
+ },
+ "ESM-KEY-002": {
+  "kind": "arranger",
+  "label": "CT-S300"
+ },
+ "ESM-KEY-003": {
+  "kind": "dpiano",
+  "label": "FP-30X"
+ },
+ "ESM-KEY-004": {
+  "kind": "dpiano",
+  "label": "P-145"
+ },
+ "ESM-KEY-005": {
+  "kind": "minisynth",
+  "label": "microKORG"
+ },
+ "ESM-KEY-006": {
+  "kind": "midikb",
+  "label": "MiniLab"
+ },
+ "ESM-KEY-007": {
+  "kind": "midikb",
+  "label": "Launchkey"
+ },
+ "ESM-KEY-008": {
+  "kind": "midikb",
+  "label": "MPK Mini"
+ },
+ "ESM-KEY-009": {
+  "kind": "stage",
+  "label": "Electro 6D"
+ },
+ "ESM-KEY-010": {
+  "kind": "dpiano",
+  "label": "CDP-S110"
+ },
+ "ESM-DRM-001": {
+  "kind": "edrum",
+  "label": "TD-07"
+ },
+ "ESM-DRM-002": {
+  "kind": "drumkit",
+  "label": "Birch"
+ },
+ "ESM-DRM-003": {
+  "kind": "drumkit",
+  "label": "Imperialstar"
+ },
+ "ESM-DRM-004": {
+  "kind": "cymbal",
+  "label": "Crash"
+ },
+ "ESM-DRM-005": {
+  "kind": "hihat",
+  "label": "Hi-Hat"
+ },
+ "ESM-DRM-006": {
+  "kind": "sticks",
+  "label": "5A"
+ },
+ "ESM-DRM-007": {
+  "kind": "sticks",
+  "label": "7A"
+ },
+ "ESM-DRM-008": {
+  "kind": "drumhead",
+  "label": "Coated 14\""
+ },
+ "ESM-DRM-009": {
+  "kind": "cajon",
+  "label": "HCAJ1"
+ },
+ "ESM-DRM-010": {
+  "kind": "shaker",
+  "label": "SH12"
+ },
+ "ESM-DRM-011": {
+  "kind": "bdpedal",
+  "label": "Iron Cobra"
+ },
+ "ESM-PRO-001": {
+  "kind": "mixer",
+  "label": "Q802USB"
+ },
+ "ESM-PRO-002": {
+  "kind": "mixer2",
+  "label": "MG10XU"
+ },
+ "ESM-PRO-003": {
+  "kind": "mixer2",
+  "label": "ZEDi-10FX"
+ },
+ "ESM-PRO-004": {
+  "kind": "mic",
+  "label": "SM58"
+ },
+ "ESM-PRO-005": {
+  "kind": "mic",
+  "label": "SM57"
+ },
+ "ESM-PRO-006": {
+  "kind": "condenser",
+  "label": "AT2020"
+ },
+ "ESM-PRO-007": {
+  "kind": "condenser",
+  "label": "NT1"
+ },
+ "ESM-PRO-008": {
+  "kind": "interface",
+  "label": "2i2"
+ },
+ "ESM-PRO-009": {
+  "kind": "interface",
+  "label": "UMC22"
+ },
+ "ESM-PRO-010": {
+  "kind": "pa",
+  "label": "EON712"
+ },
+ "ESM-PRO-011": {
+  "kind": "pa",
+  "label": "DBR10"
+ },
+ "ESM-PRO-012": {
+  "kind": "amp",
+  "label": "10G"
+ },
+ "ESM-PRO-013": {
+  "kind": "amp",
+  "label": "Katana"
+ },
+ "ESM-PRO-014": {
+  "kind": "bassamp",
+  "label": "BA-108"
+ },
+ "ESM-HPH-001": {
+  "kind": "headphones",
+  "label": "M50x"
+ },
+ "ESM-HPH-002": {
+  "kind": "headphones",
+  "label": "7506"
+ },
+ "ESM-HPH-003": {
+  "kind": "headphones",
+  "label": "DT 770"
+ },
+ "ESM-HPH-004": {
+  "kind": "headphones",
+  "label": "K240"
+ },
+ "ESM-HPH-005": {
+  "kind": "headphones",
+  "label": "HD681"
+ },
+ "ESM-HPH-006": {
+  "kind": "monitor",
+  "label": "HS5"
+ },
+ "ESM-HPH-007": {
+  "kind": "monitor",
+  "label": "Rokit"
+ },
+ "ESM-HPH-008": {
+  "kind": "monitor",
+  "label": "T5V"
+ },
+ "ESM-HPH-009": {
+  "kind": "rackbox",
+  "label": "HA400"
+ },
+ "ESM-HPH-010": {
+  "kind": "earpads",
+  "label": "M50x"
+ },
+ "ESM-ACC-001": {
+  "kind": "strings",
+  "label": "10-46"
+ },
+ "ESM-ACC-002": {
+  "kind": "strings",
+  "label": "10-46"
+ },
+ "ESM-ACC-003": {
+  "kind": "strings",
+  "label": "11-52"
+ },
+ "ESM-ACC-004": {
+  "kind": "strings",
+  "label": "12-53"
+ },
+ "ESM-ACC-005": {
+  "kind": "strings",
+  "label": "45-100"
+ },
+ "ESM-ACC-006": {
+  "kind": "strings",
+  "label": "500AR"
+ },
+ "ESM-ACC-007": {
+  "kind": "picks",
+  "label": ".73"
+ },
+ "ESM-ACC-008": {
+  "kind": "picks",
+  "label": "MED"
+ },
+ "ESM-ACC-009": {
+  "kind": "cable",
+  "label": "3 м"
+ },
+ "ESM-ACC-010": {
+  "kind": "xlr",
+  "label": "6 м"
+ },
+ "ESM-ACC-011": {
+  "kind": "coil",
+  "label": "MY206"
+ },
+ "ESM-ACC-012": {
+  "kind": "coil",
+  "label": "2×2.5"
+ },
+ "ESM-ACC-013": {
+  "kind": "gigbag",
+  "label": "Acoustic"
+ },
+ "ESM-ACC-014": {
+  "kind": "hardcase",
+  "label": "Case"
+ },
+ "ESM-ACC-015": {
+  "kind": "gstand",
+  "label": "GS414B"
+ },
+ "ESM-ACC-016": {
+  "kind": "micstand",
+  "label": "210/9"
+ },
+ "ESM-ACC-017": {
+  "kind": "kbstand",
+  "label": "X"
+ },
+ "ESM-ACC-018": {
+  "kind": "pedal",
+  "label": "DS-1"
+ },
+ "ESM-ACC-019": {
+  "kind": "pedal",
+  "label": "BIG MUFF"
+ },
+ "ESM-ACC-020": {
+  "kind": "tuner",
+  "label": "ST-2"
+ },
+ "ESM-ACC-021": {
+  "kind": "capo",
+  "label": "KG6"
+ },
+ "ESM-ACC-022": {
+  "kind": "battery",
+  "label": "9V"
+ },
+ "ESM-ACC-023": {
+  "kind": "strap",
+  "label": "Leather"
+ },
+ "ESM-ACC-024": {
+  "kind": "patch",
+  "label": "Patch"
+ },
+ "ESM-DJ-001": {
+  "kind": "dj",
+  "label": "FLX4"
+ },
+ "ESM-DJ-002": {
+  "kind": "dj",
+  "label": "REV1"
+ },
+ "ESM-DJ-003": {
+  "kind": "dj",
+  "label": "Mixtrack"
+ },
+ "ESM-DJ-004": {
+  "kind": "djall",
+  "label": "Prime Go"
+ },
+ "ESM-DJ-005": {
+  "kind": "turntable",
+  "label": "SL-1200"
+ },
+ "ESM-DJ-006": {
+  "kind": "cartridge",
+  "label": "Concorde"
+ },
+ "ESM-DJ-007": {
+  "kind": "slipmats",
+  "label": "Serato"
+ },
+ "ESM-DJ-008": {
+  "kind": "djheadphones",
+  "label": "HDJ-X5"
+ },
+ "ESM-WND-001": {
+  "kind": "sax",
+  "label": "YAS-280"
+ },
+ "ESM-WND-002": {
+  "kind": "recorder",
+  "label": "YRS-24B"
+ },
+ "ESM-WND-003": {
+  "kind": "violin",
+  "label": "4/4"
+ },
+ "ESM-WND-004": {
+  "kind": "bow",
+  "label": "4/4"
+ },
+ "ESM-WND-005": {
+  "kind": "rosin",
+  "label": "Goldflex"
+ },
+ "ESM-WND-006": {
+  "kind": "reeds",
+  "label": "№2.5"
+ },
+ "ESM-PLG-001": {
+  "kind": "software",
+  "label": "FL Studio Producer"
+ },
+ "ESM-PLG-002": {
+  "kind": "software",
+  "label": "FL Studio Signature"
+ },
+ "ESM-PLG-003": {
+  "kind": "software",
+  "label": "FL Studio All Plugins"
+ },
+ "ESM-PLG-004": {
+  "kind": "software",
+  "label": "Sytrus"
+ },
+ "ESM-PLG-005": {
+  "kind": "software",
+  "label": "Harmor"
+ },
+ "ESM-PLG-006": {
+  "kind": "software",
+  "label": "Gross Beat"
+ },
+ "ESM-PLG-007": {
+  "kind": "software",
+  "label": "Serum 2"
+ },
+ "ESM-PLG-008": {
+  "kind": "software",
+  "label": "Kontakt 8"
+ },
+ "ESM-PLG-009": {
+  "kind": "software",
+  "label": "Ozone 11"
+ },
+ "ESM-PLG-010": {
+  "kind": "software",
+  "label": "Pro-Q 4"
+ }
+}
