@@ -44,7 +44,7 @@ class _EqualizerLoaderState extends State<EqualizerLoader> with SingleTickerProv
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [color, Color.lerp(color, AppColors.indigo, 0.6)!],
+                    colors: [color, Color.lerp(color, AppColors.secondary, 0.6)!],
                   ),
                 ),
               ),
@@ -130,7 +130,7 @@ class _HoverLiftState extends State<HoverLift> {
   bool _hover = false;
   @override
   Widget build(BuildContext context) {
-    final glow = widget.glow ?? AppColors.violet;
+    final glow = widget.glow ?? AppColors.primary;
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -213,7 +213,7 @@ class _BurstState extends State<_Burst> with SingleTickerProviderStateMixin {
                       offset: Offset(math.cos(ang) * dist * v, math.sin(ang) * dist * v - 40 * v),
                       child: Opacity(
                         opacity: fade.clamp(0.0, 1.0),
-                        child: Icon(icon, size: size, color: Color.lerp(widget.color, AppColors.violetLight, (ang % 1))),
+                        child: Icon(icon, size: size, color: Color.lerp(widget.color, AppColors.primaryLight, (ang % 1))),
                       ),
                     ),
                   Opacity(

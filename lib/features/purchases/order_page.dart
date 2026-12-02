@@ -147,7 +147,7 @@ class OrderPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
             child: Row(children: [
               Icon(o.status == 'received' ? Icons.verified_rounded : Icons.local_shipping_rounded,
-                  color: o.status == 'received' ? AppColors.success : AppColors.violet),
+                  color: o.status == 'received' ? AppColors.success : AppColors.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(o.status == 'received' ? 'Поставка доставлена' : 'Поставка в пути', style: t.titleMedium),

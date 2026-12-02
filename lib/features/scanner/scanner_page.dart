@@ -245,7 +245,7 @@ class _ScanFrameState extends State<_ScanFrame> with SingleTickerProviderStateMi
             width: 260,
             height: 140,
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.violetLight, width: 3),
+              border: Border.all(color: AppColors.primaryLight, width: 3),
               borderRadius: BorderRadius.circular(16),
             ),
             child: AnimatedBuilder(

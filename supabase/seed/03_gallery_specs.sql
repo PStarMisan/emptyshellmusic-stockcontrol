@@ -435,6 +435,17 @@ insert into public.product_images(product_id, path, caption, sort_order) values
   ((select id from public.products where sku = 'ESM-PLG-010'), 'gallery/ESM-PLG-010-2.jpg', 'Крупный план', 2),
   ((select id from public.products where sku = 'ESM-PLG-010'), 'gallery/ESM-PLG-010-3.jpg', 'В работе', 3);
 
+-- Новая палитра категорий (Sanzo Wada, colors.elwyn.co)
+update public.categories set color = '#F99D1B' where name = 'Гитары';
+update public.categories set color = '#0093A5' where name = 'Клавишные и синтезаторы';
+update public.categories set color = '#D96629' where name = 'Ударные и перкуссия';
+update public.categories set color = '#E0B03A' where name = 'Звуковое оборудование';
+update public.categories set color = '#2E9E6B' where name = 'Наушники и студийный мониторинг';
+update public.categories set color = '#3E7CB1' where name = 'Аксессуары';
+update public.categories set color = '#C8453B' where name = 'DJ-оборудование';
+update public.categories set color = '#7A9A3A' where name = 'Духовые и смычковые';
+update public.categories set color = '#5B8C85' where name = 'Плагины для FL Studio';
+
 -- Координаты складов
 update public.warehouses set lat = 43.3052, lng = 76.9105 where code = 'MAIN';
 update public.warehouses set lat = 43.2389, lng = 76.8897 where code = 'SHOP';

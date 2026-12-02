@@ -128,12 +128,12 @@ def svg(content, w=1000, h=1000):
 
 def bg_defs(acc):
     return f"""<defs>
-<radialGradient id="bgR" cx="0.5" cy="0.38" r="0.75"><stop offset="0" stop-color="{shade(acc, -0.35)}"/><stop offset="0.55" stop-color="#16131f"/><stop offset="1" stop-color="#0b0a10"/></radialGradient>
+<radialGradient id="bgR" cx="0.5" cy="0.38" r="0.75"><stop offset="0" stop-color="{shade(acc, -0.35)}"/><stop offset="0.55" stop-color="#0f1c27"/><stop offset="1" stop-color="#081118"/></radialGradient>
 <radialGradient id="spot" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{shade(acc, 0.2)}" stop-opacity="0.45"/><stop offset="1" stop-color="{acc}" stop-opacity="0"/></radialGradient>
 <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.06"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/></linearGradient>
 <radialGradient id="vign" cx="0.5" cy="0.5" r="0.72"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
 <radialGradient id="bokeh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{shade(acc, 0.3)}" stop-opacity="0.55"/><stop offset="0.8" stop-color="{acc}" stop-opacity="0.25"/><stop offset="1" stop-color="{acc}" stop-opacity="0"/></radialGradient>
-<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2340"/><stop offset="1" stop-color="#141220"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16314a"/><stop offset="1" stop-color="#0a1824"/></linearGradient>
 <linearGradient id="concrete" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3a44"/><stop offset="1" stop-color="#1b1a22"/></linearGradient>
 <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#d97706"/></linearGradient>
 <linearGradient id="upright" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b6cb7"/><stop offset="1" stop-color="#2a3f78"/></linearGradient>
@@ -155,11 +155,11 @@ def view_detail(art, kind, acc, rnd):
     side = max(w, h)
     cx, cy = x + w / 2, y + h / 2
     sc = 1000 / (side * 1.08)
-    s = [rect(0, 0, 1000, 1000, "#0d0b14")]
+    s = [rect(0, 0, 1000, 1000, "#0a141c")]
     for _ in range(14):
         r = rnd.uniform(40, 150)
         s.append(circ(rnd.uniform(0, 1000), rnd.uniform(0, 1000), r, "url(#bokeh)", opacity=rnd.uniform(0.3, 0.8)))
-    s.append(rect(0, 0, 1000, 1000, "#0d0b14", opacity=0.35))
+    s.append(rect(0, 0, 1000, 1000, "#0a141c", opacity=0.35))
     s.append(g(art, transform=f"translate(500 500) scale({sc:.4f}) translate({-cx:.1f} {-cy:.1f})"))
     s.append(rect(0, 0, 1000, 1000, "url(#vign)"))
     return "".join(s)
@@ -180,9 +180,9 @@ def rack_background(rnd, acc, w=1000, h=1000, floor_y=760):
                 if x + bw > bx + 300:
                     break
                 col = rnd.choice(["#c08a50", "#b07a42", "#d39c5c", shade(acc, -0.2)])
-                s.append(rect(x, ly - bh, bw, bh, col, opacity=0.5) + rect(x + bw / 2 - 6, ly - bh, 12, bh * 0.3, "#7c3aed", opacity=0.35))
+                s.append(rect(x, ly - bh, bw, bh, col, opacity=0.5) + rect(x + bw / 2 - 6, ly - bh, 12, bh * 0.3, "#f99d1b", opacity=0.35))
                 x += bw + rnd.uniform(4, 14)
-    s.append(rect(0, 0, w, h, "#120f1c", opacity=0.45))  # «размытие» фона
+    s.append(rect(0, 0, w, h, "#0a1824", opacity=0.45))  # «размытие» фона
     for lx in range(120, w, 380):
         s.append(path(f"M{lx - 30},0 L{lx + 30},0 L{lx + 220},{floor_y} L{lx - 220},{floor_y} Z", "url(#lamp)"))
         s.append(rect(lx - 40, 0, 80, 14, "#e8e6f0", rx=4))
@@ -216,7 +216,7 @@ def render(svg_text, out_path, size=SIZE, quality=86):
 def warehouse_scene(out_path):
     """Фон экрана входа: склад музыкального магазина 1600×1000 — стеллажи с коробками, инструменты, паллеты."""
     rnd = random.Random(7)
-    acc = "#7C3AED"
+    acc = "#F99D1B"
 
     def pal(body, hw="chrome", **kw):
         d = dict(body=C[body], hw=hw, accent=acc, brand="ESM", label="", cone="#d8dbe2")

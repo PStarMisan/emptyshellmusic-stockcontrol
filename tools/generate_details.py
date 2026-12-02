@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from seed_catalog import PRODUCTS, SUPPLIERS, USERS, WAREHOUSES  # noqa: E402
+from seed_catalog import CATEGORIES, PRODUCTS, SUPPLIERS, USERS, WAREHOUSES  # noqa: E402
 from generate_gallery import SPEC  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -331,6 +331,9 @@ def main():
             img_rows.append(f"  ((select id from public.products where sku = {q(sku)}), {q(f'gallery/{sku}-{n}.jpg')}, {q(cap)}, {n})")
     L += upd
     L.append("insert into public.product_images(product_id, path, caption, sort_order) values\n" + ",\n".join(img_rows) + ";")
+    L.append("\n-- Новая палитра категорий (Sanzo Wada, colors.elwyn.co)")
+    for c in CATEGORIES:
+        L.append(f"update public.categories set color = {q(c[3])} where name = {q(c[1])};")
     L.append("\n-- Координаты складов")
     for w in WAREHOUSES:
         la, lo = WH_GEO[w[1]]

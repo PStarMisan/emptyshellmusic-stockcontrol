@@ -41,8 +41,8 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: dark
-                ? const [Color(0xFF151027), Color(0xFF0F1015), Color(0xFF0B1226)]
-                : const [Color(0xFFF3EEFF), Color(0xFFF7F6FB), Color(0xFFEAF0FF)],
+                ? const [Color(0xFF0F2434), Color(0xFF09141D), Color(0xFF07202A)]
+                : const [Color(0xFFFFF3E2), Color(0xFFFBF7F1), Color(0xFFE6F4F5)],
           ),
         ),
       ),
@@ -74,13 +74,13 @@ class _GlowPainter extends CustomPainter {
     final w = size.width, h = size.height;
     final k = dark ? 1.0 : 0.55;
     _blob(canvas, Offset(w * (0.85 + 0.05 * math.sin(a)), h * (0.08 + 0.05 * math.cos(a))), math.max(w, h) * 0.45,
-        AppColors.violet.withValues(alpha: 0.30 * k));
+        AppColors.primary.withValues(alpha: 0.13 * k));
     _blob(canvas, Offset(w * (0.08 + 0.06 * math.cos(a)), h * (0.92 + 0.04 * math.sin(a))), math.max(w, h) * 0.42,
-        AppColors.indigo.withValues(alpha: 0.24 * k));
+        AppColors.secondary.withValues(alpha: 0.22 * k));
     _blob(canvas, Offset(w * (0.5 + 0.2 * math.sin(a + 1.3)), h * (0.55 + 0.12 * math.cos(a + 0.7))), math.max(w, h) * 0.25,
-        const Color(0xFFEC4899).withValues(alpha: 0.07 * k));
+        AppColors.englishRed.withValues(alpha: 0.05 * k));
     // Едва заметные ноты, медленно поднимающиеся вверх
-    final notePaint = Paint()..color = (dark ? Colors.white : AppColors.violet).withValues(alpha: dark ? 0.035 : 0.05);
+    final notePaint = Paint()..color = (dark ? Colors.white : AppColors.primary).withValues(alpha: dark ? 0.035 : 0.05);
     for (var i = 0; i < 7; i++) {
       final x = w * ((i * 0.153 + 0.07) % 1);
       final y = h - ((t * h * 0.6 + i * h * 0.37) % (h * 1.1));
@@ -128,7 +128,7 @@ class GlassPanel extends StatelessWidget {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: (dark ? const Color(0xFF14121C) : Colors.white).withValues(alpha: dark ? 0.72 : 0.82),
+            color: (dark ? AppColors.graphite800 : Colors.white).withValues(alpha: dark ? 0.72 : 0.82),
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.08 : 0.6)),
           ),

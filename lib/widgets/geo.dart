@@ -19,7 +19,7 @@ class DeliveryRoute {
     required this.to,
     required this.progress,
     required this.label,
-    this.color = AppColors.violet,
+    this.color = AppColors.primary,
     this.onTap,
   });
 
@@ -76,7 +76,7 @@ class WarehouseMap extends StatelessWidget {
         child: FlutterMap(
           options: MapOptions(
             initialCameraFit: CameraFit.bounds(bounds: bounds, padding: const EdgeInsets.all(56), maxZoom: 13.5),
-            backgroundColor: dark ? const Color(0xFF0E0F13) : const Color(0xFFEDEBF3),
+            backgroundColor: dark ? const Color(0xFF09141D) : const Color(0xFFF1ECE4),
             interactionOptions: InteractionOptions(
               flags: interactive ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none,
             ),
@@ -146,7 +146,7 @@ class _WarehousePin extends StatelessWidget {
               gradient: AppColors.brandGradient,
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 2),
-              boxShadow: [BoxShadow(color: AppColors.violet.withValues(alpha: 0.6), blurRadius: 14)],
+              boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.6), blurRadius: 14)],
             ),
             child: Icon(_icon, color: Colors.white, size: 20),
           ),
@@ -154,7 +154,7 @@ class _WarehousePin extends StatelessWidget {
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(color: const Color(0xE6141219), borderRadius: BorderRadius.circular(99)),
+          decoration: BoxDecoration(color: const Color(0xE612354E), borderRadius: BorderRadius.circular(99)),
           child: Text(w.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -189,7 +189,7 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
             Container(
               width: 38 + 30 * _c.value,
               height: 38 + 30 * _c.value,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.violet.withValues(alpha: 0.35 * (1 - _c.value))),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: 0.35 * (1 - _c.value))),
             ),
           child!,
         ]),
@@ -240,7 +240,7 @@ class _TruckLayerState extends State<_TruckLayer> with TickerProviderStateMixin 
               child: Tooltip(
                 message: r.label,
                 child: Container(
-                  decoration: BoxDecoration(color: const Color(0xFF1D1A26), shape: BoxShape.circle, border: Border.all(color: r.color, width: 2)),
+                  decoration: BoxDecoration(color: const Color(0xFF12354E), shape: BoxShape.circle, border: Border.all(color: r.color, width: 2)),
                   child: Icon(Icons.factory_rounded, size: 14, color: r.color),
                 ),
               ),
@@ -281,7 +281,7 @@ class _TruckLayerState extends State<_TruckLayer> with TickerProviderStateMixin 
 /// Мини-анимация поставки для списков: дорога, бегущая разметка и грузовик, который едет
 /// со склада поставщика к нашему складу. [progress] 0..1.
 class TruckProgress extends StatefulWidget {
-  const TruckProgress({super.key, required this.progress, this.delivered = false, this.color = AppColors.violet, this.height = 40});
+  const TruckProgress({super.key, required this.progress, this.delivered = false, this.color = AppColors.primary, this.height = 40});
   final double progress;
   final bool delivered;
   final Color color;

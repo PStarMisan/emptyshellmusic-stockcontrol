@@ -214,7 +214,7 @@ class _WarehousesTab extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
                 child: Row(children: [
-                  const Icon(Icons.map_rounded, color: AppColors.violet),
+                  const Icon(Icons.map_rounded, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(child: Text('Склады на карте', style: Theme.of(context).textTheme.titleMedium)),
                   Text('${app.warehouses.where((w) => w.hasGeo).length} из ${app.warehouses.length} с координатами',

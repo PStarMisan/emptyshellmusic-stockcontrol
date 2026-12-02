@@ -128,7 +128,7 @@ class ProductPage extends StatelessWidget {
           if (cat != null) StatusChip(cat.name, color: AppColors.fromHex(cat.color), icon: categoryIcon(cat.icon)),
           StatusChip(switch (p.consumption) { 'high' => 'Высокий расход', 'low' => 'Низкий расход', _ => 'Средний расход' },
               color: AppColors.info),
-          if (p.isDigital) const StatusChip('Виртуальная покупка', color: AppColors.violet, icon: Icons.cloud_download_outlined),
+          if (p.isDigital) const StatusChip('Виртуальная покупка', color: AppColors.primary, icon: Icons.cloud_download_outlined),
         ]),
         const SizedBox(height: AppSpacing.md),
         if (p.description != null) Text(p.description!, style: t.bodyMedium),
@@ -178,7 +178,7 @@ class ProductPage extends StatelessWidget {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.tune_rounded, color: AppColors.violet),
+          const Icon(Icons.tune_rounded, color: AppColors.primary),
           const SizedBox(width: 8),
           Expanded(child: Text('Характеристики', style: t.titleMedium)),
         ]),
@@ -195,8 +195,8 @@ class ProductPage extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     gradient: LinearGradient(colors: [
-                      AppColors.violet.withValues(alpha: 0.14),
-                      AppColors.indigo.withValues(alpha: 0.06),
+                      AppColors.primary.withValues(alpha: 0.14),
+                      AppColors.secondary.withValues(alpha: 0.06),
                     ]),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

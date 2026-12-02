@@ -99,7 +99,7 @@ class Category {
         id: j['id'] as String,
         name: _s(j['name']) ?? '',
         icon: _s(j['icon']) ?? 'music_note',
-        color: _s(j['color']) ?? '#7C3AED',
+        color: _s(j['color']) ?? '#F99D1B',
       );
 }
 
@@ -717,7 +717,7 @@ class CategoryShare {
   const CategoryShare(this.name, this.color, this.quantity, this.operations);
   factory CategoryShare.fromJson(Map<String, dynamic> j) => CategoryShare(
         _s(j['category_name']) ?? '',
-        _s(j['color']) ?? '#7C3AED',
+        _s(j['color']) ?? '#F99D1B',
         _d(j['quantity']),
         (j['operations'] as num?)?.toInt() ?? 0,
       );

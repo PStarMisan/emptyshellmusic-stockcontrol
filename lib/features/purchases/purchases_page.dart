@@ -72,7 +72,7 @@ class _RecommendationsTabState extends State<RecommendationsTab> {
             AppCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  const Icon(Icons.functions_rounded, color: AppColors.violet),
+                  const Icon(Icons.functions_rounded, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(child: Text('Закуп = max(0, расход/день × период + страх. запас − остаток − в пути)',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600))),
@@ -170,7 +170,7 @@ class _RecommendationsTabState extends State<RecommendationsTab> {
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('+${Fmt.qtyUnit(r.recommended, r.unit)}',
-                style: t.titleSmall?.copyWith(color: AppColors.violet, fontWeight: FontWeight.w800)),
+                style: t.titleSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
             if (r.lastPrice != null) Text(Fmt.money(r.cost), style: t.labelSmall),
           ]),
         ]),
@@ -278,7 +278,7 @@ class _OrdersTabState extends State<OrdersTab> {
           TruckProgress(
             progress: o.transitProgress,
             delivered: o.status == 'received',
-            color: overdue ? AppColors.danger : AppColors.violet,
+            color: overdue ? AppColors.danger : AppColors.primary,
           ),
           Text(_eta(o, overdue), style: t.labelSmall?.copyWith(color: overdue ? AppColors.danger : null)),
         ],

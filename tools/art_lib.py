@@ -1122,9 +1122,9 @@ def shipping_box(x, y, w, h, d, label_sku, brand, fragile=True):
     s.append(path(f"M{x + w},{y} L{x + w + d},{y - d * 0.6} L{x + w + d},{y + h - d * 0.6} L{x + w},{y + h} Z", "url(#cardboardSide)"))
     s.append(rect(x, y, w, h, "url(#cardboard)"))
     # скотч
-    s.append(path(f"M{x + w / 2 - 22 + d / 2},{y - d * 0.3 - 0} l44,0 l{-d / 2},{d * 0.3} l-44,0 Z", "#7c3aed", opacity=0.85))
+    s.append(path(f"M{x + w / 2 - 22 + d / 2},{y - d * 0.3 - 0} l44,0 l{-d / 2},{d * 0.3} l-44,0 Z", "#12354e", opacity=0.9))
     s.append(path(f"M{x + w / 2 - 14},{y - d * 0.6 * 0.5} L{x + w / 2 + d - 14},{y - d * 0.6} L{x + w / 2 + d + 14},{y - d * 0.6} L{x + w / 2 + 14},{y - d * 0.3} Z", "#7c3aed", opacity=0.0))
-    s.append(rect(x + w / 2 - 22, y, 44, h * 0.28, "#7c3aed", opacity=0.85))
+    s.append(rect(x + w / 2 - 22, y, 44, h * 0.28, "#12354e", opacity=0.9))
     s.append(text(x + w / 2, y + h * 0.18, "ESM", 16 * w / 270, "#fff", weight=800))
     # этикетка со штрихкодом
     lx, ly, lw, lh = x + w * 0.1, y + h * 0.4, w * 0.5, h * 0.42
