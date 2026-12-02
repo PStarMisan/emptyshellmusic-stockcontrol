@@ -177,6 +177,34 @@ select pg_temp.login('buyer@emptyshell.test');
 select pg_temp.ok((select count(*) from public.product_costs) > 100, 'снабженец видит закупочные цены');
 select pg_temp.ok((select count(*) from public.purchase_recommendations()) > 0, 'есть рекомендации по закупке');
 
+-- 10. Профиль: должность меняет только руководитель, аватарку — сам сотрудник
+select pg_temp.login('employee1@emptyshell.test');
+update public.profiles set avatar_url = 'avatars/00000000-0000-4000-8000-000000000006/a.jpg', phone = '+7 700 111 22 33'
+ where id = auth.uid();
+select pg_temp.ok((select phone from public.profiles where id = auth.uid()) = '+7 700 111 22 33', 'сотрудник меняет свой телефон и аватарку');
+do $$ begin
+  update public.profiles set position = 'Директор' where id = auth.uid();
+  raise exception 'FAIL: сотрудник смог сменить себе должность';
+exception when others then
+  if sqlerrm not like 'FORBIDDEN%' then raise; end if;
+  raise notice 'OK: сотрудник не может сменить должность';
+end $$;
+select pg_temp.login('storekeeper1@emptyshell.test');
+do $$ begin
+  update public.profiles set position = 'Старший кладовщик' where id = auth.uid();
+  raise exception 'FAIL: кладовщик смог сменить себе должность';
+exception when others then
+  if sqlerrm not like 'FORBIDDEN%' then raise; end if;
+  raise notice 'OK: кладовщик не может сменить должность';
+end $$;
+select pg_temp.login('manager@emptyshell.test');
+update public.profiles set position = 'Старший продавец-консультант'
+ where email = 'employee1@emptyshell.test';
+select pg_temp.ok((select position from public.profiles where email = 'employee1@emptyshell.test') = 'Старший продавец-консультант',
+  'руководитель меняет должность сотрудника');
+select pg_temp.ok((select count(*) from public.product_images) >= 300, 'у товаров по 3 фото в галерее');
+select pg_temp.ok((select count(*) from public.products where jsonb_array_length(specs) >= 3) >= 100, 'у товаров есть характеристики');
+
 -- 9. Согласованность истории
 reset role;
 select pg_temp.ok((select count(*) from public.check_stock_consistency()) = 0, 'остатки = сумма движений');

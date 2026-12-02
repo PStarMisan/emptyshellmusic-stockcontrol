@@ -74,6 +74,8 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -q -f supabase/seed/01_auth_users.sql > /dev/null
           psql -v ON_ERROR_STOP=1 -q -f supabase/seed/02_seed.sql > /dev/null
+          psql -v ON_ERROR_STOP=1 -q -f supabase/seed/03_gallery_specs.sql > /dev/null
+          psql -tA -c "select 'gallery=' || count(*) from product_images"
           psql -tA -c "select 'movements=' || count(*) from stock_movements"
           psql -tA -c "select 'inconsistent=' || count(*) from check_stock_consistency()"
       - name: Приёмочные испытания (права, повтор operation_id, перемещение, инвентаризация)
