@@ -29,9 +29,15 @@
 
 ## Скриншоты
 
-| Дашборд | Каталог | Операция |
-|---|---|---|
-| ![Дашборд](docs/screenshots/dashboard.png) | ![Каталог](docs/screenshots/catalog.png) | ![Операция](docs/screenshots/operation.png) |
+Снято с опубликованной Web-версии (вход через Debug-режим под руководителем).
+
+| Каталог с фильтрами | Журнал операций |
+|---|---|
+| ![Каталог](docs/screenshots/catalog.jpg) | ![Операции](docs/screenshots/operations.jpg) |
+
+| Рекомендации по закупкам | Телефон: нижняя навигация |
+|---|---|
+| ![Закупки](docs/screenshots/purchases.jpg) | <img src="docs/screenshots/mobile.jpg" width="260" alt="Мобильная версия"> |
 
 ## Архитектура
 

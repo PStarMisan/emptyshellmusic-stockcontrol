@@ -36,3 +36,10 @@ supabase/.branches/
 .DS_Store
 Thumbs.db
 *.log
+
+# локальные помощники Windows
+_logs/
+.idea/
+check.bat
+push.bat
+__pycache__/
