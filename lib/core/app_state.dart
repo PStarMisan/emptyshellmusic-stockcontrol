@@ -26,6 +26,17 @@ class AppState extends ChangeNotifier {
         _setSignedOut();
       }
     });
+    realtime.addListener(_onRealtime);
+  }
+
+  /// Руководитель сменил должность или сотрудник — аватарку на другом устройстве: обновляем свой профиль
+  void _onRealtime() {
+    final e = realtime.value;
+    if (e.table != 'profiles' || profile == null) return;
+    final id = e.record['id'];
+    if (id == null || id == profile!.id) {
+      refreshProfile().catchError((Object _) {});
+    }
   }
 
   final Repository repo;
@@ -194,6 +205,7 @@ class RealtimeHub extends ValueNotifier<RealtimeEvent> {
     'inventory_sessions',
     'inventory_items',
     'products',
+    'profiles',
   ];
 
   RealtimeChannel? _channel;

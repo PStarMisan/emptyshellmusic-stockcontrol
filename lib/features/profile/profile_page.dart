@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/config.dart';
+import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../widgets/fx.dart';
 import '../../widgets/ui.dart';
 
 /// Профиль: данные пользователя, тема, выход
@@ -18,6 +21,7 @@ class _ProfilePageState extends State<ProfilePage> {
   late final _phone = TextEditingController(text: context.appRead.profile?.phone);
   late final _position = TextEditingController(text: context.appRead.profile?.position);
   bool _busy = false;
+  bool _avatarBusy = false;
 
   @override
   void dispose() {
@@ -36,9 +40,11 @@ class _ProfilePageState extends State<ProfilePage> {
     setState(() => _busy = true);
     try {
       await app.repo.updateOwnProfile(app.profile!.id,
-          fullName: _name.text.trim(),
-          phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
-          position: _position.text.trim().isEmpty ? null : _position.text.trim());
+          fullName: _name.text.trim(), phone: _phone.text.trim().isEmpty ? null : _phone.text.trim());
+      // Должность меняет только руководитель (в БД это проверяет триггер)
+      if (app.role == UserRole.manager && _position.text.trim() != (app.profile!.position ?? '')) {
+        await app.repo.setPosition(app.profile!.id, _position.text, app.profile!.hiredAt);
+      }
       await app.refreshProfile();
       if (mounted) showSuccess(context, 'Профиль сохранён');
     } catch (e) {
@@ -48,10 +54,58 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<void> _changeAvatar() async {
+    final app = context.appRead;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: const Text('Выбрать фото'),
+            subtitle: const Text('JPG или PNG, обрежем до квадрата'),
+            onTap: () => Navigator.pop(c, 'pick'),
+          ),
+          if (app.profile?.avatarUrl != null)
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded, color: AppColors.danger),
+              title: const Text('Убрать фото'),
+              onTap: () => Navigator.pop(c, 'remove'),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (action == null || !mounted) return;
+    setState(() => _avatarBusy = true);
+    try {
+      if (action == 'remove') {
+        await app.repo.removeAvatar(app.profile!.id);
+      } else {
+        final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 600, maxHeight: 600, imageQuality: 85);
+        if (x == null) return;
+        final bytes = await x.readAsBytes();
+        final ext = x.name.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+        await app.repo.uploadAvatar(app.profile!.id, bytes, ext);
+      }
+      await app.refreshProfile();
+      if (mounted) {
+        celebrate(context, color: AppColors.violet, icon: Icons.face_retouching_natural_rounded);
+        showSuccess(context, action == 'remove' ? 'Фото убрано' : 'Аватарка обновлена');
+      }
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _avatarBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.app;
     final p = app.profile;
+    final isManager = app.role == UserRole.manager;
     final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Профиль')),
@@ -64,22 +118,52 @@ class _ProfilePageState extends State<ProfilePage> {
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(gradient: AppColors.brandGradient, borderRadius: BorderRadius.circular(AppRadius.xl)),
                 child: Row(children: [
-                  CircleAvatar(
-                    radius: 34,
-                    backgroundColor: Colors.white24,
-                    child: Text(p?.initials ?? '?', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+                  // Аватарка: нажмите, чтобы сменить
+                  Tooltip(
+                    message: 'Сменить аватарку',
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: _avatarBusy ? null : _changeAvatar,
+                      child: Stack(clipBehavior: Clip.none, children: [
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(color: Colors.white38, shape: BoxShape.circle),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            child: _avatarBusy
+                                ? const SizedBox.square(dimension: 76, child: Center(child: EqualizerLoader(color: Colors.white)))
+                                : UserAvatar(p, key: ValueKey(p?.avatarUrl), radius: 38),
+                          ),
+                        ),
+                        Positioned(
+                          right: -2,
+                          bottom: -2,
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 6)],
+                            ),
+                            child: const Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.violet),
+                          ),
+                        ),
+                      ]),
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.lg),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(p?.fullName ?? '', style: t.titleLarge?.copyWith(color: Colors.white)),
+                      if (p != null && p.position != null)
+                        Text(p.position!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
                       Text(p?.email ?? '', style: const TextStyle(color: Colors.white70)),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                        decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99)),
-                        child: Text(app.role.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                      ),
+                      const SizedBox(height: 8),
+                      Wrap(spacing: 6, runSpacing: 6, children: [
+                        _HeaderChip(icon: Icons.badge_outlined, text: app.role.title),
+                        if (p != null && p.daysInTeam != null)
+                          _HeaderChip(icon: Icons.cake_outlined, text: 'В команде ${Fmt.days(p.daysInTeam!)}'),
+                      ]),
                     ]),
                   ),
                 ]),
@@ -109,11 +193,19 @@ class _ProfilePageState extends State<ProfilePage> {
                   const SizedBox(height: AppSpacing.md),
                   TextField(controller: _phone, decoration: const InputDecoration(labelText: 'Телефон')),
                   const SizedBox(height: AppSpacing.md),
-                  TextField(controller: _position, decoration: const InputDecoration(labelText: 'Должность')),
+                  TextField(
+                    controller: _position,
+                    readOnly: !isManager,
+                    decoration: InputDecoration(
+                      labelText: 'Должность',
+                      helperText: isManager ? null : 'Должность назначает руководитель',
+                      suffixIcon: isManager ? null : const Icon(Icons.lock_outline_rounded, size: 18),
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton.tonal(onPressed: _busy ? null : _save, child: const Text('Сохранить')),
                   const SizedBox(height: AppSpacing.sm),
-                  Text('Роль и доступ к складам меняет только руководитель.', style: t.bodySmall),
+                  Text('Роль, должность и доступ к складам меняет только руководитель.', style: t.bodySmall),
                 ]),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -186,4 +278,21 @@ class _Permissions extends StatelessWidget {
         ),
     ]);
   }
+}
+
+
+class _HeaderChip extends StatelessWidget {
+  const _HeaderChip({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 14, color: Colors.white),
+          const SizedBox(width: 5),
+          Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
+        ]),
+      );
 }
